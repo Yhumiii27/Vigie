@@ -15,7 +15,7 @@ import { LOCKOUT_STATUSES } from '@/lib/rules/lockouts';
 import { STUDY_STATUS } from '@/lib/rules/process-safety';
 import { INDUCTION_LABELS } from '@/lib/rules/workers';
 import { HEALTH_RESTRICTED, HEALTH_RESTRICTED_HINT, INJURIES } from '@/lib/rules/events';
-import { BSD_STATUS, CONSUMPTION_KINDS, TREATMENT_CODES, TREATMENT_QUALIFICATIONS } from '@/lib/rules/environment';
+import { BSD_STATUS, CONSUMPTION_KINDS, REGISTER_MENTIONS, STREAM_MENTIONS, TREATMENT_CODES, TREATMENT_QUALIFICATIONS } from '@/lib/rules/environment';
 import { PLAN_CONTENT, PLAN_CONTENT_GROUPS, COMPANY_RULE_REASON, DANGEROUS_WORK_HINT, PERMIT_STATE, PERMIT_TYPES, PLAN_STATUS, SEVESO_LEVELS, START_GAP_LABEL, ruleBasis, sevesoLabel } from '@/lib/rules/prevention';
 import { ROUTE_KINDS, TEAMS, ZONE_KINDS } from '@/lib/rules/sitemap';
 import { OBJECTIVE_INDICATORS } from '@/lib/objectives';
@@ -57,6 +57,7 @@ const TABLES: Record<string, readonly string[]> = {
   BSD_STATUS: Object.values(BSD_STATUS).map((x) => x.label),
   TREATMENT_CODES: TREATMENT_CODES.map(([, label]) => label),
   TREATMENT_QUALIFICATIONS: Object.values(TREATMENT_QUALIFICATIONS),
+  MENTIONS: [...Object.values(REGISTER_MENTIONS), ...Object.values(STREAM_MENTIONS)],
   RISK_LEVELS: RISK_LEVELS.map((x) => x.label),
   RISK_FLAGS: Object.values(RISK_FLAGS).flatMap((x) => [x.label, x.hint]),
   PROGRAM_STATES: Object.values(PROGRAM_STATES).map((x) => x.label),

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { msgT, type Msg } from '@/i18n/msg';
+import { makeT } from '@/i18n/translate';
 import {
   actionBrief, actionView, certificationStatus, controlStatus, eventView, isOpen,
   lastFullMonths, lcfirst, requirementDue, safetyRates, skillState, workforceAccident, type ActionRow, type EventRow, type Person,
@@ -112,19 +114,27 @@ describe('événements', () => {
   });
 });
 
+// VG-N01 : le libellé composé (`text`), rendu en français, redonne exactement `label` ; en anglais, il en diffère.
+const shown = (s: { label: string; text: Msg; tone: string }) => {
+  const { text, ...rest } = s;
+  expect(msgT(makeT('fr'))(text)).toBe(rest.label);
+  expect(msgT(makeT('en'))(text)).not.toBe(rest.label);
+  return rest;
+};
+
 describe('certificationStatus : statut affiché d’un référentiel', () => {
   const cert = (over: Partial<{ tone: string; status: string; validUntil: string | null }> = {}) => ({ tone: 'ok', status: '', validUntil: '2028-05-01', ...over });
   it('non engagé, en cours', () => {
-    expect(certificationStatus(cert({ tone: 'off' }), null, NOW)).toEqual({ label: 'Non engagé', tone: 'neutral' });
-    expect(certificationStatus(cert({ tone: 'warn', status: 'Audit initial' }), '2026-11-20', NOW)).toEqual({ label: 'Audit initial · audit le 20/11/2026', tone: 'warn' });
+    expect(shown(certificationStatus(cert({ tone: 'off' }), null, NOW))).toEqual({ label: 'Non engagé', tone: 'neutral' });
+    expect(shown(certificationStatus(cert({ tone: 'warn', status: 'Audit initial' }), '2026-11-20', NOW))).toEqual({ label: 'Audit initial · audit le 20/11/2026', tone: 'warn' });
   });
   it('certifié : expiré, bientôt expiré, audit à programmer, à confirmer, à venir', () => {
-    expect(certificationStatus(cert({ validUntil: '2026-10-01' }), '2027-03-01', NOW)).toEqual({ label: 'Certificat expiré depuis le 01/10/2026', tone: 'danger' });
-    expect(certificationStatus(cert({ validUntil: '2026-11-01' }), '2027-03-01', NOW)).toEqual({ label: "Certifié · valable jusqu'au 01/11/2026", tone: 'warn' });
-    expect(certificationStatus(cert(), null, NOW)).toEqual({ label: 'Certifié · prochain audit à programmer', tone: 'warn' });
-    expect(certificationStatus(cert(), '2026-10-01', NOW)).toEqual({ label: 'Certifié · audit du 01/10/2026 à confirmer', tone: 'warn' });
-    expect(certificationStatus(cert(), '2026-10-30', NOW)).toEqual({ label: 'Certifié · suivi le 30/10/2026', tone: 'warn' });
-    expect(certificationStatus(cert(), '2027-03-01', NOW)).toEqual({ label: 'Certifié · suivi le 01/03/2027', tone: 'ok' });
+    expect(shown(certificationStatus(cert({ validUntil: '2026-10-01' }), '2027-03-01', NOW))).toEqual({ label: 'Certificat expiré depuis le 01/10/2026', tone: 'danger' });
+    expect(shown(certificationStatus(cert({ validUntil: '2026-11-01' }), '2027-03-01', NOW))).toEqual({ label: "Certifié · valable jusqu'au 01/11/2026", tone: 'warn' });
+    expect(shown(certificationStatus(cert(), null, NOW))).toEqual({ label: 'Certifié · prochain audit à programmer', tone: 'warn' });
+    expect(shown(certificationStatus(cert(), '2026-10-01', NOW))).toEqual({ label: 'Certifié · audit du 01/10/2026 à confirmer', tone: 'warn' });
+    expect(shown(certificationStatus(cert(), '2026-10-30', NOW))).toEqual({ label: 'Certifié · suivi le 30/10/2026', tone: 'warn' });
+    expect(shown(certificationStatus(cert(), '2027-03-01', NOW))).toEqual({ label: 'Certifié · suivi le 01/03/2027', tone: 'ok' });
   });
 });
 

@@ -11,7 +11,7 @@ import { labelT } from './labels';
 import { fill, type T } from './translate';
 import { MESSAGE_EN, MESSAGE_PATTERNS, messageKey } from './screens/messages';
 
-export { MESSAGE_EN, MESSAGE_PATTERNS, MESSAGES_FR, messageKey } from './screens/messages';
+export { MESSAGE_EN, MESSAGE_PATTERNS, messageKey } from './screens/messages';
 
 /** Traducteur des messages du serveur et des règles : chaîne source anglaise rendue par t(), message inconnu tel quel. */
 export const messageT = (t: T) => (text: string): string => {

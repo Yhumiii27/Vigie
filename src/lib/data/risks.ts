@@ -300,14 +300,14 @@ async function loadRiskMeasures(risks: { id: number; unitId: string }[], unitSit
       if (!c) continue;
       const last = records.find((r) => r.controlId === c.id);
       const st = measureState({ kind: 'control', archived: !!c.archivedAt, nextOn: c.nextOn, lastResult: last && last.performedOn === c.lastOn ? last.result : null }, now);
-      view = { id: l.id, kind: 'control', targetId: String(c.id), label: `${c.controlType} · ${c.equipment}`, href: canSee(role, 'watch') ? `/veille?onglet=controles&controle=${c.id}` : null, valid: st.valid, state: st.label, tone: st.tone };
+      view = { id: l.id, kind: 'control', targetId: String(c.id), label: `${c.controlType} · ${c.equipment}`, href: canSee(role, 'watch') ? `/veille?onglet=controles&controle=${c.id}` : null, valid: st.valid, state: st.label, stateText: st.text, tone: st.tone };
     } else if (l.kind === 'document' && l.documentId) {
       // Codex indisponible : état « donnée indisponible », jamais une mesure signalée à tort ; document introuvable dans
       // Codex (retiré de la publication) : mesure non valide.
       const d = docs.byRef.get(l.documentId);
       const st = measureState(!docs.ok ? { kind: 'document', inForce: null, nextReviewOn: null } : { kind: 'document', inForce: !!d?.inForce, nextReviewOn: d?.inForce ? d.reviewDueAt : null }, now);
       const href = d && d.readable && canSee(role, 'docs') ? d.href : null;
-      view = { id: l.id, kind: 'document', targetId: d?.id ?? l.documentId, label: documentRefLabel(l.documentId, d), href, valid: st.valid, state: st.label, tone: st.tone };
+      view = { id: l.id, kind: 'document', targetId: d?.id ?? l.documentId, label: documentRefLabel(l.documentId, d), href, valid: st.valid, state: st.label, stateText: st.text, tone: st.tone };
     } else if (l.kind === 'title' && l.titleId) {
       const ti = titles.find((x) => x.id === l.titleId);
       if (!ti) continue;
@@ -315,7 +315,7 @@ async function loadRiskMeasures(risks: { id: number; unitId: string }[], unitSit
       const cells = (skills?.rows ?? []).filter((row) => !siteId || row.person.siteId === siteId)
         .flatMap((row) => row.cells.filter((c) => c.title.id === ti.id && c.state !== 'n' && c.state !== 'u'));
       const st = measureState({ kind: 'title', archived: !!ti.archivedAt, required: cells.length, lapsed: cells.filter((c) => c.state === 'x' || c.state === 'r' || c.state === 'p').length }, now);
-      view = { id: l.id, kind: 'title', targetId: ti.id, label: ti.label, href: canSee(role, 'skills') ? '/habilitations' : null, valid: st.valid, state: st.label, tone: st.tone };
+      view = { id: l.id, kind: 'title', targetId: ti.id, label: ti.label, href: canSee(role, 'skills') ? '/habilitations' : null, valid: st.valid, state: st.label, stateText: st.text, tone: st.tone };
     }
     if (view) out.set(l.riskId, [...(out.get(l.riskId) ?? []), view]);
   }

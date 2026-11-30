@@ -23,7 +23,7 @@ import { SaveStatus, safeCall } from '@/components/feedback';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
-import { ServerMessage } from '@/components/ServerMessage';
+import { ServerMessage, useMessageT } from '@/components/ServerMessage';
 
 type Editing =
   | { kind: 'item'; id: number | null }
@@ -61,6 +61,7 @@ export function ReviewPanel({ data, params, showCancelled, allSites }: {
   data: ReviewCardData; params: Record<string, string | undefined>; showCancelled: boolean; allSites: boolean;
 }) {
   const { t } = useI18n();
+  const m = useMessageT();
   const { now, review, reviewFiles, corrections, items, decisions, extraActions, previous, changes, options, people, linkable, defaults, flags, programme } = data;
   const [list, setDone] = useOptimistic(items, (state, { id, done }: { id: number; done: boolean }) => state.map((r) => (r.id === id ? { ...r, done } : r)));
   const [pending, start] = useTransition();
@@ -274,7 +275,7 @@ export function ReviewPanel({ data, params, showCancelled, allSites }: {
           {flags.canApprove && review?.status === 'tenue' && flags.closeBlockers.length > 0 && (
             <span role="note" style={{ flexBasis: '100%', fontSize: 12, color: 'var(--color-neutral-300)', textWrap: 'pretty' }}>
               <i className="ph ph-seal-warning" style={{ fontSize: 13, marginRight: 4 }} aria-hidden />
-              {t('Before the management sign-off: ')}{flags.closeBlockers.join(' ')}
+              {t('Before the management sign-off: ')}{flags.closeBlockers.map(m).join(' ')}
             </span>
           )}
           {flags.canApprove && !flags.canSign && review?.status === 'tenue' && !flags.closeBlockers.length && (

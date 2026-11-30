@@ -27,6 +27,7 @@ import { useI18n } from '@/i18n/client';
 import { fill, type T } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
 import { msgT } from '@/i18n/msg';
+import { useMessageT } from '@/components/ServerMessage';
 
 const preset = (type: PermitType): ChecklistItem[] => PERMIT_TYPES[type].checklist.map((label) => ({ label, checked: false }));
 
@@ -303,6 +304,7 @@ function PermitSheet({ permit, options, canManage, onEdit, onCancelPermit, onLea
   permit: PermitView; options: PreventionOptions; canManage: boolean; onEdit: () => void; onCancelPermit: () => void; onLeave: () => void;
 }) {
   const { t } = useI18n();
+  const m = useMessageT();
   const { pending, error, run } = useRun();
   const requested = permit.status === 'demande';
   const delivered = permit.status === 'delivre';
@@ -420,7 +422,7 @@ function PermitSheet({ permit, options, canManage, onEdit, onCancelPermit, onLea
           {delivered && (
             <ConfirmButton label={t('Close#verb')} confirmLabel={t('Yes, close')} question={closeQuestion} icon="ph-check-square" pending={pending}
               disabled={permit.state === 'delivre' || !!permit.closeBlock || !!permit.lockoutCloseBlock}
-              tooltip={permit.state === 'delivre' ? t('The work has not started: cancel the permit if it does not take place.') : permit.closeBlock ?? permit.lockoutCloseBlock ?? undefined}
+              tooltip={permit.state === 'delivre' ? t('The work has not started: cancel the permit if it does not take place.') : (permit.closeBlock ?? permit.lockoutCloseBlock) ? m((permit.closeBlock ?? permit.lockoutCloseBlock)!) : undefined}
               className="btn btn-primary vg-btn-sm" onConfirm={() => run(() => closePermit(permit.id))} />
           )}
           {requested && (

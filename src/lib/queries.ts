@@ -7,6 +7,7 @@ import { workforceAccident } from './event-filters';
 import { actionLabel, isLate, isVerificationLate, kanbanColumn, lateDays, missingFields } from './action-rules';
 import { daysBetween, fmtDate, fmtDayMonth } from './dates';
 import { today } from '@/lib/today';
+import { composed, composedMsg, type Msg } from '@/i18n/msg';
 import {
   ACTION_SOURCES, AVANCEMENT, CERT_SOON_DAYS, CONTROL_HORIZON_DAYS, EVENT_DISMISSED, EVENT_STEPS, EVENT_TYPES, SAFETY_WINDOW_MONTHS,
   STEP_CLOSED, canSeeEventType, initials, isClosedActionStatus, type EventType, type SkillState, type Tone,
@@ -304,15 +305,26 @@ export function actionBrief(a: ActionRow | undefined, people: Map<string, Person
 
 // ─── Audits : statut calculé d'une certification ────────────────────────────
 
-/** Statut affiché d'un référentiel : engagement, validité du certificat et prochain audit au programme. */
-export function certificationStatus(c: { tone: string; status: string; validUntil: string | null; suspendedOn?: string | null }, nextAuditOn: string | null, now: string): { label: string; tone: Tone } {
-  const audit = nextAuditOn && (nextAuditOn < now ? `audit du ${fmtDate(nextAuditOn)} à confirmer` : `${c.tone === 'ok' ? 'suivi' : 'audit'} le ${fmtDate(nextAuditOn)}`);
-  if (c.tone === 'off') return { label: c.status || 'Non engagé', tone: 'neutral' };
-  if (c.tone === 'warn') return { label: [c.status || 'Certification en cours', audit].filter(Boolean).join(' · '), tone: 'warn' };
+/**
+ * Statut affiché d'un référentiel : engagement, validité du certificat et prochain audit au programme. `label` = français
+ * (règles, dossier de revue), `text` = libellé composé rendu par msgT à l'affichage (VG-N01) ; la précision saisie
+ * (`status`) passe telle quelle.
+ */
+export function certificationStatus(c: { tone: string; status: string; validUntil: string | null; suspendedOn?: string | null }, nextAuditOn: string | null, now: string): { label: string; text: Msg; tone: Tone } {
+  const audit: Msg | null = nextAuditOn
+    ? nextAuditOn < now ? { en: 'audit on {date} to confirm', values: { date: fmtDate(nextAuditOn) } }
+      : { en: c.tone === 'ok' ? 'surveillance on {date}' : 'audit on {date}', values: { date: fmtDate(nextAuditOn) } }
+    : null;
+  const typed = (s: string): Msg => ({ en: '{text}#typed', values: { text: s } });
+  if (c.tone === 'off') return { ...composedMsg(c.status ? typed(c.status) : { en: 'Not committed#certification' }), tone: 'neutral' };
+  if (c.tone === 'warn') {
+    const status = c.status ? typed(c.status) : { en: 'Certification in progress' };
+    return { ...composedMsg(audit ? { en: '{status} · {audit}', values: { status, audit } } : status), tone: 'warn' };
+  }
   // AUD-08 : certificat suspendu par l'organisme, jusqu'à la levée de la suspension.
-  if (c.suspendedOn) return { label: `Certificat suspendu depuis le ${fmtDate(c.suspendedOn)}`, tone: 'danger' };
-  if (c.validUntil && c.validUntil < now) return { label: `Certificat expiré depuis le ${fmtDate(c.validUntil)}`, tone: 'danger' };
-  if (c.validUntil && daysBetween(now, c.validUntil) <= CERT_SOON_DAYS) return { label: `Certifié · valable jusqu'au ${fmtDate(c.validUntil)}`, tone: 'warn' };
-  if (!nextAuditOn) return { label: 'Certifié · prochain audit à programmer', tone: 'warn' };
-  return { label: `Certifié · ${audit}`, tone: nextAuditOn < now || daysBetween(now, nextAuditOn) <= CERT_SOON_DAYS ? 'warn' : 'ok' };
+  if (c.suspendedOn) return { ...composed('Certificate suspended since {date}', { date: fmtDate(c.suspendedOn) }), tone: 'danger' };
+  if (c.validUntil && c.validUntil < now) return { ...composed('Certificate expired since {date}', { date: fmtDate(c.validUntil) }), tone: 'danger' };
+  if (c.validUntil && daysBetween(now, c.validUntil) <= CERT_SOON_DAYS) return { ...composed('Certified · valid until {date}', { date: fmtDate(c.validUntil) }), tone: 'warn' };
+  if (!nextAuditOn) return { ...composed('Certified · next audit to schedule'), tone: 'warn' };
+  return { ...composed('Certified · {audit}', { audit: audit! }), tone: nextAuditOn < now || daysBetween(now, nextAuditOn) <= CERT_SOON_DAYS ? 'warn' : 'ok' };
 }

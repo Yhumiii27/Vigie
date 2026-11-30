@@ -1,10 +1,10 @@
 import 'server-only';
-import { titled } from '@/i18n/msg';
+import { titled, type Msg } from '@/i18n/msg';
 import { cache } from 'react';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, notInArray } from 'drizzle-orm';
 import { getDb, schema as t, type DbOrTx } from '@/db';
 import { STEP_CLOSED, canApprove, canEdit, type TodoItem } from '@/lib/domain';
-import { RESPONSIBILITY_KINDS, responsibilitySummary, responsibilityTotal, type ResponsibilityCounts, type ResponsibilityKind } from '@/lib/rules/responsibilities';
+import { RESPONSIBILITY_KINDS, responsibilitySummary, responsibilitySummaryMsg, responsibilityTotal, type ResponsibilityCounts, type ResponsibilityKind } from '@/lib/rules/responsibilities';
 import { readCursusPeople } from '@/server/integrations/cursus/views';
 import { PERSON_CATEGORIES, SOURCES, unavailableMessage, type PersonCategory } from '@/lib/integration-labels';
 import { hasLeft, toAttach } from '@/lib/people';
@@ -57,7 +57,7 @@ export const responsibilityCounts = (open: Record<ResponsibilityKind, OpenRespon
   Object.fromEntries(RESPONSIBILITY_KINDS.map((k) => [k, open[k].filter((r) => r.personId === personId).length])) as ResponsibilityCounts;
 
 /** Personne sortie qui porte encore des responsabilités ouvertes (HAB-05), avec leur décompte. */
-export type DepartedRow = PeopleAdminRow & { leftOn: string; counts: ResponsibilityCounts; summary: string };
+export type DepartedRow = PeopleAdminRow & { leftOn: string; counts: ResponsibilityCounts; summary: string; summaryText: Msg };
 export type PeopleAdmin = {
   /** Fiches sans matricule (saisies avant D01 ou créées à la connexion Entra), à rattacher. */
   toAttach: PeopleAdminRow[];
@@ -108,7 +108,7 @@ export async function loadPeopleAdmin(): Promise<PeopleAdmin | null> {
   const open = await openResponsibilities(db, left.map((p) => p.id));
   const departed = left.flatMap((p): DepartedRow[] => {
     const counts = responsibilityCounts(open, p.id);
-    return responsibilityTotal(counts) ? [{ ...row(p), leftOn: p.leftOn!, counts, summary: responsibilitySummary(counts) }] : [];
+    return responsibilityTotal(counts) ? [{ ...row(p), leftOn: p.leftOn!, counts, summary: responsibilitySummary(counts), summaryText: responsibilitySummaryMsg(counts) }] : [];
   });
   return {
     departed,
@@ -167,7 +167,7 @@ export const loadPeopleSignals = cache(async (): Promise<{ todo: TodoItem[] }> =
         todo.push({
           kind: 'Personnel', key: `personne-sortie-responsabilites|${p.id}`, who: lead.who, ownerIds: lead.ownerIds, siteId: p.siteId,
           href: `${PEOPLE_VIEW_PATH}#sorties`, date: now, tone: 'warn', count: responsibilityTotal(counts),
-          title: `${p.name} — sorti(e) de l'effectif, responsabilités à réaffecter : ${responsibilitySummary(counts)}`,
+          ...titled("{name} — left the workforce, responsibilities to reassign: {summary}", { name: p.name, summary: responsibilitySummaryMsg(counts) }),
         });
       }
     }

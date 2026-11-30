@@ -1573,6 +1573,13 @@ export const MESSAGE_EN: Record<string, string> = {
     'Unknown zone.',
   'Zone introuvable.':
     'Zone not found.',
+  // Clôture ou annulation d'un plan de prévention (planEndIssue, gapMeasuresError, src/lib/rules/prevention.ts)
+  'Intervention en cours avec un plan obligatoire non signé : enregistrez les signatures des deux entreprises avant de clore le plan.':
+    'Work in progress with an unsigned mandatory plan: record the signatures of both companies before closing the plan.',
+  "Intervention en cours avec un plan obligatoire non signé : enregistrez les signatures des deux entreprises avant d'annuler le plan.":
+    'Work in progress with an unsigned mandatory plan: record the signatures of both companies before cancelling the plan.',
+  'Mesures immédiates : 4000 caractères au plus.':
+    'Immediate measures: 4000 characters at most.',
 };
 
 /**
@@ -1586,6 +1593,9 @@ export const MESSAGE_PATTERNS: readonly { re: RegExp; keys: readonly string[]; f
   { re: /^« (.+) » dépasse (\d+) Mo\.$/, keys: ['name', 'n'], fr: '« {name} » dépasse {n} Mo.', en: '“{name}” exceeds {n} MB.' },
   { re: /^« (.+) » est vide\.$/, keys: ['name'], fr: '« {name} » est vide.', en: '“{name}” is empty.' },
   { re: /^« (.+) » n'est pas une photo\.$/, keys: ['name'], fr: '« {name} » n\'est pas une photo.', en: '“{name}” is not a photo.' },
+  { re: /^Permis rattachés encore actifs \((.+)\) : clôturez-les ou annulez-les avant de clore le plan\.$/, keys: ['ids'], fr: 'Permis rattachés encore actifs ({ids}) : clôturez-les ou annulez-les avant de clore le plan.', en: 'Linked permits still active ({ids}): close or cancel them before closing the plan.' },
+  { re: /^Permis rattachés encore actifs \((.+)\) : clôturez-les ou annulez-les avant d'annuler le plan\.$/, keys: ['ids'], fr: "Permis rattachés encore actifs ({ids}) : clôturez-les ou annulez-les avant d'annuler le plan.", en: 'Linked permits still active ({ids}): close or cancel them before cancelling the plan.' },
+  { re: /^Plans ou permis en cours \((.+)\) : clôturez-les ou annulez-les avant d'archiver\.$/, keys: ['ids'], fr: "Plans ou permis en cours ({ids}) : clôturez-les ou annulez-les avant d'archiver.", en: 'Plans or permits in progress ({ids}): close or cancel them before archiving.' },
 ];
 
 /** Chaîne source d'un message : contexte `#msg` ajouté, sauf contexte propre (`#msgb` pour départager deux français). */

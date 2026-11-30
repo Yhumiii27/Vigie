@@ -36,3 +36,6 @@ export const composed = (en: string, values?: Msg['values']) => {
   const text: Msg = { en, values };
   return { label: msgFr(text), text };
 };
+
+/** Libellé composé déjà construit (Msg) avec son français : `{ label, text }`. */
+export const composedMsg = (text: Msg) => ({ label: msgFr(text), text });

@@ -20,6 +20,7 @@ import { CERT_TONES, CERT_TONE_LABELS, certDot } from '@/lib/rules/audits';
 import styles from './audits.module.css';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { msgT } from '@/i18n/msg';
 
 type Editing = { id: string | null } | null;
 
@@ -141,7 +142,7 @@ export function CertificationCards({ certs, canApprove, sites = [], initialId, c
                 )}
               </div>
               <div className="card-title" style={{ fontSize: 16 }}>{c.standard}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}><Dot color={TONE[c.state.tone].dot} />{c.state.label}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}><Dot color={TONE[c.state.tone].dot} />{msgT(t)(c.state.text)}</div>
               {validity && <div style={{ fontSize: 11.5, color: 'var(--color-neutral-400)' }}>{validity}</div>}
               {c.note && <div style={{ fontSize: 11.5, color: 'var(--color-neutral-500)' }}>{c.note}</div>}
               {links}

@@ -110,7 +110,7 @@ export function WasteRegister({ entries, lookup = entries, streams, canManage, s
                   {e.stream}
                   {e.notes && <div style={{ ...muted, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.notes}>{e.notes}</div>}
                   {e.gaps.length > 0 && (
-                    <div style={{ ...muted, color: TONE.warn.fg }} title={fill(t('Missing mentions: {gaps}'), { gaps: e.gaps.join(' · ') })}>{t('Incomplete mentions')} · {e.gaps.length}</div>
+                    <div style={{ ...muted, color: TONE.warn.fg }} title={fill(t('Missing mentions: {gaps}'), { gaps: e.gaps.map(labelT(t)).join(' · ') })}>{t('Incomplete mentions')} · {e.gaps.length}</div>
                   )}
                 </td>
                 <td style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'var(--color-neutral-300)' }}>{e.ewcCode}</td>
@@ -182,7 +182,7 @@ function EntryPanel({ entry, streams, today, showSite, transporters, carriers, e
       )}
       {entry.gaps.length > 0 && (
         <Note icon="ph-warning" tone="warn">
-          {fill(t('Required mentions missing (order of 31 May 2021): {gaps}.'), { gaps: entry.gaps.join(' · ') })}
+          {fill(t('Required mentions missing (order of 31 May 2021): {gaps}.'), { gaps: entry.gaps.map(labelT(t)).join(' · ') })}
           <span style={{ display: 'block', marginTop: 2, color: 'var(--color-neutral-400)' }}>{t('To complete — ')}{gapHelp(entry, t).join(' ; ')}.</span>
         </Note>
       )}

@@ -24,6 +24,7 @@ import { recordPlanEeSignature, signPlanEu } from '@/server/prevention';
 import { updateCurrentDuerpVersion } from '@/server/risks';
 import { recordControl, saveRequirement } from '@/server/watch';
 import { addEntityFiles, removeEntityFile } from '@/server/entity-files';
+import { msgFr } from '@/i18n/msg';
 
 // Paquet 5 — conformité réglementaire : droits, site, motif, journal et données de santé des server actions et des
 // chargements ajoutés ou modifiés (EVT-09, EVT-10, EVT-17, PRV-07, DUE-03, HAB-10, VEI-10, VEI-11, AUD-08, AUD-09,
@@ -252,7 +253,9 @@ describe('AUD-08 et AUD-09 : cycle de certification, types de constat', () => {
     expect(await renewCertification({}, form({ id: 'iso9001', issuedOn: '2025-01-01', validUntil: '2027-12-31' }))).toMatchObject({ fieldErrors: { issuedOn: expect.any(String) } });
     expect(await suspendCertification({}, form({ id: 'iso9001', suspendedOn: '2026-10-01', reason: '' }))).toMatchObject({ fieldErrors: { reason: 'Motif obligatoire.' } });
     expect(await suspendCertification({}, form({ id: 'iso9001', suspendedOn: '2026-10-01', reason: 'Écart majeur non levé' }))).toEqual({ ok: true, id: 'iso9001' });
-    expect((await loadAudits({})).certs.find((c) => c.id === 'iso9001')!.state).toEqual({ label: 'Certificat suspendu depuis le 01/10/2026', tone: 'danger' });
+    const suspended = (await loadAudits({})).certs.find((c) => c.id === 'iso9001')!.state;
+    expect(suspended).toEqual({ label: 'Certificat suspendu depuis le 01/10/2026', text: { en: 'Certificate suspended since {date}', values: { date: '01/10/2026' } }, tone: 'danger' });
+    expect(msgFr(suspended.text)).toBe(suspended.label);
     expect((await loadAuditSignals()).todo.some((x) => x.title === 'Certificat ISO 9001:2015 suspendu depuis le 01/10')).toBe(true);
     expect(await renewCertification({}, form({ id: 'iso9001', issuedOn: '2026-10-05', validUntil: '2029-10-04' }))).toEqual({ error: expect.stringContaining('suspendu') });
     expect(await reinstateCertification({}, form({ id: 'iso9001', reason: 'Décision de l’organisme du 08/10' }))).toEqual({ ok: true, id: 'iso9001' });

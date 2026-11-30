@@ -19,6 +19,7 @@ import { archiveRisk, confirmResidual, linkRiskMeasure, moveRisk, removeRiskMeas
 import { Cotation, RiskFields } from './RiskForm';
 import { useI18n } from '@/i18n/client';
 import { labelT } from '@/i18n/labels';
+import { msgT } from '@/i18n/msg';
 import { fill, type T } from '@/i18n/translate';
 import { ServerMessage } from '@/components/ServerMessage';
 
@@ -331,7 +332,7 @@ function MeasuresSection({ risk, unit, editable, options }: { risk: RiskView; un
                 <i className={`ph ${MEASURE_LINK_KINDS[m.kind].icon}`} style={{ fontSize: 13, color: 'var(--color-neutral-400)' }} aria-hidden />
                 <span className="vg-sr-only">{fill(t('{label}: '), { label: labelT(t)(MEASURE_LINK_KINDS[m.kind].label) })}</span>
                 {m.href ? <Link href={m.href} className="vg-link" style={{ fontSize: 12.5, flex: 1, minWidth: 160 }}>{m.label}</Link> : <span style={{ flex: 1, minWidth: 160 }}>{m.label}</span>}
-                <ToneTag tone={m.tone}>{m.valid ? m.state : fill(t('No longer valid · {state}'), { state: m.state })}</ToneTag>
+                <ToneTag tone={m.tone}>{m.valid ? msgT(t)(m.stateText) : fill(t('No longer valid · {state}'), { state: msgT(t)(m.stateText) })}</ToneTag>
                 {editable && removing !== m.id && (
                   <button type="button" className="vg-text-btn" onClick={() => { setRemoving(m.id); setAdding(false); }}>{t('Withdraw')}</button>
                 )}

@@ -45,12 +45,13 @@ describe('messages du serveur (VG-N01)', () => {
       ['« plan.pdf » dépasse 15 Mo.', '“plan.pdf” exceeds 15 MB.'],
       ['« vide.jpg » est vide.', '“vide.jpg” is empty.'],
       ["« note.txt » n'est pas une photo.", '“note.txt” is not a photo.'],
+      ['Permis rattachés encore actifs (PF-2026-004, PF-2026-007) : clôturez-les ou annulez-les avant de clore le plan.', 'Linked permits still active (PF-2026-004, PF-2026-007): close or cancel them before closing the plan.'],
     ];
     for (const [m, english] of samples) {
       expect(fr(m)).toBe(m);
       expect(en(m)).toBe(english);
     }
-    for (const p of MESSAGE_PATTERNS) expect(p.re.test(p.fr.replace('{n}', '3').replace('{name}', 'x')), p.fr).toBe(true);
+    for (const p of MESSAGE_PATTERNS) expect(p.re.test(p.fr.replace('{n}', '3').replace('{name}', 'x').replace('{ids}', 'PF-1')), p.fr).toBe(true);
   });
 
   it('un libellé de table passe par labelT ; un texte inconnu s’affiche tel quel', () => {

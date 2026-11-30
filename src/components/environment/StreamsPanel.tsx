@@ -22,6 +22,7 @@ import {
 import { streamActionDefaults } from './action-defaults';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { labelT } from '@/i18n/labels';
 
 type Opt = readonly (readonly [string, string])[];
 export type StreamSuggestions = {
@@ -101,7 +102,7 @@ export function StreamsPanel({ streams, year, annee, isCurrent, canManage, showS
                     <span style={{ fontWeight: 500 }}>{s.treatmentCode}</span>
                     <span style={{ ...muted, marginLeft: 6 }}>{s.recovery ? t('recovery') : t('disposal')}</span>
                   </td>
-                  <td style={{ color: 'var(--color-neutral-300)' }} title={s.gaps.length ? fill(t('To complete: {gaps}'), { gaps: s.gaps.join(' · ') }) : undefined}>
+                  <td style={{ color: 'var(--color-neutral-300)' }} title={s.gaps.length ? fill(t('To complete: {gaps}'), { gaps: s.gaps.map(labelT(t)).join(' · ') }) : undefined}>
                     {s.collector}
                     <SiretLine siret={s.collectorSiret} />
                   </td>
@@ -147,7 +148,7 @@ export function StreamsPanel({ streams, year, annee, isCurrent, canManage, showS
             {stream.gaps.length > 0 && (
               <div style={{ marginBottom: 12 }}>
                 <Note icon="ph-warning" tone="warn">
-                  {fill(t('Register mentions to complete (order of 31 May 2021): {gaps}. They are copied onto each new removal.'), { gaps: stream.gaps.join(' · ') })}
+                  {fill(t('Register mentions to complete (order of 31 May 2021): {gaps}. They are copied onto each new removal.'), { gaps: stream.gaps.map(labelT(t)).join(' · ') })}
                 </Note>
               </div>
             )}
