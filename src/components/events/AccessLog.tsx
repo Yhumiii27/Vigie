@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { ChangeLogSummary } from '@/components/ChangeLog';
 import { loadEventAccesses, type AccessEntry } from '@/server/access-history';
 import { useI18n } from '@/i18n/client';
+import { ServerMessage } from '@/components/ServerMessage';
 
 const fmtAt = (iso: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
@@ -41,7 +42,7 @@ export function EventAccessLog({ eventId }: { eventId: string }) {
               ))}
             </ol>
           )
-      ) : error ? <div role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)', paddingTop: 6 }}>{error}</div>
+      ) : error ? <div role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)', paddingTop: 6 }}><ServerMessage text={error} /></div>
         : <div style={{ fontSize: 12, color: 'var(--color-neutral-500)', paddingTop: 6 }} aria-busy="true">{t('Loading accesses…')}</div>}
     </details>
   );

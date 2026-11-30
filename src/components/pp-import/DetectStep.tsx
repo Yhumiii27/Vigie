@@ -11,6 +11,8 @@ import { fileSize, plural } from './parts';
 import s from './pp-import.module.css';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
+import { useMessageT } from '@/components/ServerMessage';
 
 /** Étape 2 : résultat de la détection (format, champs et cases, modèle reconnu, avertissements). */
 export function DetectStep({ files, det, templates, appliedTemplateId, onApplyTemplate, onRedetected, onBack, onContinue }: {
@@ -25,6 +27,7 @@ export function DetectStep({ files, det, templates, appliedTemplateId, onApplyTe
   onContinue: () => void;
 }) {
   const { t } = useI18n();
+  const m = useMessageT();
   const [retrying, startRetry] = useTransition();
   const [retryError, setRetryError] = useState<string | null>(null);
   // Lecture d'un scan relancée avec le même fichier et le même modèle (choisi au dépôt).
@@ -114,8 +117,8 @@ export function DetectStep({ files, det, templates, appliedTemplateId, onApplyTe
 
       {det.warnings.length > 0 && (
         <Notice tone="warn">
-          {det.warnings.length === 1 ? det.warnings[0] : (
-            <ul style={{ margin: 0, paddingLeft: 16, display: 'grid', gap: 2 }}>{det.warnings.map((w, i) => <li key={`${i}-${w}`}>{w}</li>)}</ul>
+          {det.warnings.length === 1 ? m(det.warnings[0]) : (
+            <ul style={{ margin: 0, paddingLeft: 16, display: 'grid', gap: 2 }}>{det.warnings.map((w, i) => <li key={`${i}-${w}`}>{m(w)}</li>)}</ul>
           )}
         </Notice>
       )}
@@ -123,7 +126,7 @@ export function DetectStep({ files, det, templates, appliedTemplateId, onApplyTe
       {det.ai.error && (
         <Notice tone="danger" icon="ph-warning-circle">
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-            <span style={{ flex: '1 1 320px' }}>{det.ai.error}</span>
+            <span style={{ flex: '1 1 320px' }}>{m(det.ai.error)}</span>
             {det.ai.retryable && (
               <button type="button" className="btn btn-secondary vg-btn-sm" disabled={retrying} onClick={retry}>
                 {retrying
@@ -134,7 +137,7 @@ export function DetectStep({ files, det, templates, appliedTemplateId, onApplyTe
           </div>
         </Notice>
       )}
-      {retryError && <div role="alert" className="vg-form-error">{retryError}</div>}
+      {retryError && <div role="alert" className="vg-form-error"><ServerMessage text={retryError} /></div>}
 
       {!hasFields && (
         <span style={{ fontSize: 12.5, color: 'var(--color-neutral-300)', textWrap: 'pretty' }}>

@@ -15,6 +15,7 @@ import { DUERP_COMMENT_MAX } from '@/lib/rules/duerp';
 import { Cotation } from './RiskForm';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 const d = (iso: string | null | undefined) => (iso ? fmtDate(iso) : '—');
 const csvHref = (version: string) => `/risques/export?version=${encodeURIComponent(version)}`;
@@ -165,7 +166,7 @@ function VersionList({ versions, canApprove, onShow, onEdit }: { versions: Duerp
 function SnapshotView({ loaded }: { loaded: Loaded }) {
   const { t } = useI18n();
   const [unitId, setUnitId] = useState('');
-  if (loaded.error) return <div role="alert" className="vg-form-error">{loaded.error}</div>;
+  if (loaded.error) return <div role="alert" className="vg-form-error"><ServerMessage text={loaded.error} /></div>;
   if (!loaded.detail) return <div style={{ fontSize: 12.5, color: 'var(--color-neutral-500)', padding: '12px 0' }}>{t('Loading the snapshot…')}</div>;
   const { detail } = loaded;
   const risks = detail.snapshot.risks;

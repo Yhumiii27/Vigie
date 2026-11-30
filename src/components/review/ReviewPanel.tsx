@@ -23,6 +23,7 @@ import { SaveStatus, safeCall } from '@/components/feedback';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
+import { ServerMessage } from '@/components/ServerMessage';
 
 type Editing =
   | { kind: 'item'; id: number | null }
@@ -144,7 +145,7 @@ export function ReviewPanel({ data, params, showCancelled, allSites }: {
         {review && !list.length && <div style={{ fontSize: 12, color: 'var(--color-neutral-500)', padding: '4px 0' }}>{t('No item to prepare yet.')}</div>}
         {!review && <div style={{ fontSize: 12, color: 'var(--color-neutral-500)', padding: '4px 0' }}>{t('Plan the next review to prepare its checklist.')}</div>}
         <SaveStatus pending={pending} />
-        {error && <div role="alert" style={{ fontSize: 11.5, color: 'var(--tone-danger-fg)' }}>{error}</div>}
+        {error && <div role="alert" style={{ fontSize: 11.5, color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></div>}
         {review && review.status !== 'annulee' && (
           // Échéance de la revue au programme annuel (AUD-01).
           <div style={{ fontSize: 12, color: 'var(--color-neutral-400)' }}>

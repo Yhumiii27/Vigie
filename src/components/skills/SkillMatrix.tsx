@@ -23,6 +23,7 @@ import { TitlesButton } from './TitlesManager';
 import { useI18n } from '@/i18n/client';
 import { labelT } from '@/i18n/labels';
 import { fill, type T } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 /** Sites des formulaires du personnel (aucune liste du formulaire d'action : l'écran ne crée pas d'action QSE). */
 type Opts = Pick<FormOptions, 'sites'>;
@@ -206,7 +207,7 @@ function CellView({ row, cell, canManage, today }: { row: SkillRow; cell: SkillC
           <span style={{ fontSize: 11.5, color: 'var(--color-neutral-500)', textWrap: 'pretty' }}>{requiredHint}</span>
         </div>
       </div>
-      {error && <div role="alert" className="vg-form-error">{error}</div>}
+      {error && <div role="alert" className="vg-form-error"><ServerMessage text={error} /></div>}
 
       <LegacyFiles files={cell.files} />
       <p style={{ margin: 0, fontSize: 11.5, color: 'var(--color-neutral-500)', textWrap: 'pretty' }}>

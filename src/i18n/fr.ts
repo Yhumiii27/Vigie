@@ -21,6 +21,7 @@ import { SHARED_FR, SHARED_SAME } from './screens/shared';
 import { DEADLINES_FR, DEADLINES_SAME } from './screens/deadlines';
 import { COMPOSED_FR } from './screens/composed';
 import { HELP_FR, HELP_SAME } from './screens/help';
+import { MESSAGES_FR } from './screens/messages';
 import { LABELS_FR, LABELS_SAME } from './labels';
 // Français des composants communs « Mes tâches », « Mes approbations » et du tronc commun des menus (Norma 2.4, à reporter
 // par chaque outil ; COQUE.md § 2 bis) : repris tel quel de la copie de Norma.
@@ -47,6 +48,7 @@ export const SCREEN_DICTIONARIES: Record<string, Record<string, string>> = {
   deadlines: DEADLINES_FR,
   composed: COMPOSED_FR,
   help: HELP_FR,
+  messages: MESSAGES_FR,
   labels: LABELS_FR,
 };
 

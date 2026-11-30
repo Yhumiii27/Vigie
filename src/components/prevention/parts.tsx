@@ -12,6 +12,7 @@ import { withCurrent } from '@/lib/form-options';
 import { useI18n } from '@/i18n/client';
 import { fill, type T } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
+import { ServerMessage } from '@/components/ServerMessage';
 
 // Éléments partagés par les fenêtres de l'écran « Plans de prévention et permis ».
 
@@ -150,7 +151,7 @@ export function ConfirmButton({ label, confirmLabel, question, icon, onConfirm, 
 }
 
 export function ErrorLine({ error }: { error: string | null }) {
-  return error ? <div role="alert" className="vg-form-error">{error}</div> : null;
+  return error ? <div role="alert" className="vg-form-error"><ServerMessage text={error} /></div> : null;
 }
 
 /** Pastille de signature (EU / EE) dans les tableaux. */

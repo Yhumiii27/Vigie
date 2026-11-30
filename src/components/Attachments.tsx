@@ -13,6 +13,7 @@ import { PhotoGallery } from '@/components/PhotoGallery';
 import { ATTACHMENT_PHOTO_EDGE, photosToShrink, shrinkPhoto } from '@/lib/photo-shrink';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 type Result = { error?: string };
 
@@ -162,7 +163,7 @@ export function Attachments({ files, canAdd, canRemove = () => canAdd, onAdd, on
         </div>
       )}
       {canManage && hint && <span style={{ fontSize: 11, color: 'var(--vg-text-muted)' }}>{hint}</span>}
-      {error && <div role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}>{error}</div>}
+      {error && <div role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></div>}
       {note && <div role="status" style={{ fontSize: 12, color: 'var(--color-neutral-400)' }}>{note}</div>}
       <PhotoGallery photos={photos} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} kicker={kicker ? `${kicker} · ${fill(t('photo {n} of {total}'), { n: (viewing ?? 0) + 1, total: photos.length })}` : undefined} />
 
@@ -178,7 +179,7 @@ export function Attachments({ files, canAdd, canRemove = () => canAdd, onAdd, on
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--color-neutral-300)', textWrap: 'pretty' }}>
                   {fill(t('“{name}” will be removed from the record for good. This deletion cannot be undone.'), { name: removing.name })}
                 </p>
-                {removeError && <div role="alert" className="vg-form-error">{removeError}</div>}
+                {removeError && <div role="alert" className="vg-form-error"><ServerMessage text={removeError} /></div>}
                 <div className="dialog-actions">
                   <button type="button" className="btn btn-secondary" onClick={() => askRemove(null)} disabled={deleting}>{t('Cancel')}</button>
                   <button type="button" className="btn" onClick={confirmRemove} disabled={deleting}

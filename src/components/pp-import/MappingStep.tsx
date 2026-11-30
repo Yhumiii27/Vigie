@@ -14,6 +14,7 @@ import { FieldValue, KIND_LABELS, muted, plural } from './parts';
 import s from './pp-import.module.css';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 type Filter = 'all' | 'vigie' | 'grid' | 'ignore' | 'checked';
 // Libellés : chaînes sources (VG-N01), rendues par t().
@@ -267,7 +268,7 @@ function TemplateSaver({ mode, template, format, signature, mapping, fields, onS
         <span style={{ fontSize: 12.5, flex: 1, minWidth: 220 }}>
           {plural(fields.length, t('{n} field'), t('{n} fields'))} · {fill(t('updated on {date}'), { date: fmtDate(template.updatedOn) })}{template.updatedBy ? fill(t(' by {name}'), { name: template.updatedBy }) : ''}
         </span>
-        {state.error && <span role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}>{state.error}</span>}
+        {state.error && <span role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}><ServerMessage text={state.error} /></span>}
         {state.message && <span role="status" style={{ fontSize: 12, color: 'var(--tone-ok-fg)' }}>{state.message}</span>}
         <button type="button" className="btn btn-primary vg-btn-sm" disabled={pending || empty}
           onClick={() => save({ id: template.id, name: template.name, merge: false, signature: template.signature, format: template.format })}>
@@ -310,7 +311,7 @@ function TemplateSaver({ mode, template, format, signature, mapping, fields, onS
           </form>
         )}
       </div>
-      {(state.fieldErrors?.name || state.error) && <span role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}>{state.fieldErrors?.name ?? state.error}</span>}
+      {(state.fieldErrors?.name || state.error) && <span role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}><ServerMessage text={state.fieldErrors?.name ?? state.error ?? ''} /></span>}
       {state.message && <span role="status" style={{ fontSize: 12, color: 'var(--tone-ok-fg)' }}>{state.message}</span>}
     </div>
   );

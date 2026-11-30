@@ -20,6 +20,7 @@ import { Cotation, RiskFields } from './RiskForm';
 import { useI18n } from '@/i18n/client';
 import { labelT } from '@/i18n/labels';
 import { fill, type T } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 export type RiskSheetView = 'sheet' | 'edit' | 'newAction' | 'link' | 'archive' | 'restore';
 type Unit = Pick<WorkUnitView, 'id' | 'label' | 'site' | 'siteId' | 'originRef'>;
@@ -260,7 +261,7 @@ export function RiskSheet({ risk, unit, unitArchived = false, units, canManage, 
 
       {showHistory && <LazyChangeLog entity="risk" id={risk.id} />}
 
-      {error && <div role="alert" className="vg-form-error">{error}</div>}
+      {error && <div role="alert" className="vg-form-error"><ServerMessage text={error} /></div>}
       {archived && canApprove && (
         <div className="dialog-actions">
           <button type="button" className="btn btn-secondary" disabled={unitArchived}

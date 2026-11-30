@@ -11,6 +11,8 @@ export const SHARED_FR: Record<string, string> = {
   '{n} unread notifications · deadlines within {days} days and information': '{n} non lues · échéances à {days} jours et informations',
   'Nothing to report.': 'Rien à signaler.',
   'All deadlines →': 'Toutes les échéances →',
+  // Toasts de la coque (feedback.tsx)
+  'Close the message': 'Fermer le message',
 
   // Rattacher une action existante (LinkActionButton)
   'Detach {ref}?': 'Détacher {ref} ?',
