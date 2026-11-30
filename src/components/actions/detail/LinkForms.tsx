@@ -14,6 +14,7 @@ import { linkAction, unlinkAction } from '@/server/links';
 import { TipButton } from '@/components/Tip';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 /** Fenêtre « Rattacher un élément » : type d'élément, puis élément ; `onDone` reçoit le libellé rattaché. */
 export function LinkTargetForm({ actionId, targets, onDone, onCancel }: {
@@ -45,7 +46,7 @@ export function LinkTargetForm({ actionId, targets, onDone, onCancel }: {
         <Select name="link" options={choices} placeholder={kind ? t('Choose…') : t('Choose the type first')} value={picked}
           onChange={(e) => setPicked(e.target.value)} disabled={!kind} />
       </Field>
-      {error && <div role="alert" className="vg-form-error">{error}</div>}
+      {error && <div role="alert" className="vg-form-error"><ServerMessage text={error} /></div>}
       <div className="dialog-actions">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>{t('Cancel')}</button>
         <button type="button" className="btn btn-primary" disabled={!picked || pending} onClick={submit}>
@@ -87,7 +88,7 @@ export function DetachLinkButton({ actionId, link, label, disabled, onDone }: {
           <Icon name="ph-link-break" size={12} />{t('Detach')}
         </TipButton>
       )}
-      {error && <span role="alert" style={{ color: 'var(--tone-danger-fg)' }}>{error}</span>}
+      {error && <span role="alert" style={{ color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></span>}
     </span>
   );
 }

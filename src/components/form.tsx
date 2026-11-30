@@ -6,6 +6,7 @@ import { announce } from '@/components/feedback';
 import { FAILURE_MESSAGE, savedMessage } from '@/lib/feedback';
 import type { FormState } from '@/lib/forms';
 import { useI18n } from '@/i18n/client';
+import { ServerMessage, useMessageT } from '@/components/ServerMessage';
 
 export type FormAction = (prev: FormState, fd: FormData) => Promise<FormState>;
 
@@ -65,6 +66,7 @@ export const FORM_SAVED_EVENT = 'vg:form-saved';
  */
 export function ActionForm({ action, children, onDone, onCancel, submitLabel, submitIcon, hidden, encType, resetOnDone, successMessage }: ActionFormProps) {
   const { t } = useI18n();
+  const m = useMessageT();
   const safeAction = useCallback(async (prev: FormState, fd: FormData): Promise<FormState> => {
     try {
       return await action(prev, fd);
@@ -81,13 +83,14 @@ export function ActionForm({ action, children, onDone, onCancel, submitLabel, su
   const done = useRef(onDone);
   const reset = useRef(resetOnDone);
   const success = useRef(successMessage);
-  useEffect(() => { done.current = onDone; reset.current = resetOnDone; success.current = successMessage; });
+  const messageRef = useRef(m);
+  useEffect(() => { done.current = onDone; reset.current = resetOnDone; success.current = successMessage; messageRef.current = m; });
   useEffect(() => {
     if (state.ok) {
       if (reset.current) form.current?.reset();
       form.current?.dispatchEvent(new CustomEvent(FORM_SAVED_EVENT, { bubbles: true }));
       const message = savedMessage(state, success.current);
-      if (message) announce(message);
+      if (message) announce(messageRef.current(message));
       done.current?.(state);
       return;
     }
@@ -102,7 +105,7 @@ export function ActionForm({ action, children, onDone, onCancel, submitLabel, su
       onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); setAttempt((n) => n + 1); startTransition(() => dispatch(fd)); }}>
       {hidden && Object.entries(hidden).map(([k, v]) => v != null && <input key={k} type="hidden" name={k} value={String(v)} />)}
       <ErrorsCtx.Provider value={state.fieldErrors}>{children}</ErrorsCtx.Provider>
-      {state.error && <div key={attempt} ref={alertRef} role="alert" tabIndex={-1} className="vg-form-error">{state.error}</div>}
+      {state.error && <div key={attempt} ref={alertRef} role="alert" tabIndex={-1} className="vg-form-error"><ServerMessage text={state.error} /></div>}
       <div className="dialog-actions">
         {onCancel && <button type="button" className="btn btn-secondary" onClick={onCancel}>{t('Cancel')}</button>}
         <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending || undefined}>
@@ -134,7 +137,7 @@ export function Field({ name, htmlFor, group, label, hint, children, wide }: {
     <div className="field" style={style} {...(target ? {} : { role: 'group', 'aria-labelledby': labelId, 'aria-describedby': messageId })}>
       <label id={labelId} htmlFor={target}>{label}</label>
       <FieldCtx.Provider value={{ name, describedBy: target ? messageId : undefined, labelId }}>{children}</FieldCtx.Provider>
-      {error ? <span id={messageId} className="vg-field-error">{error}</span> : hint ? <span id={messageId} className="vg-field-hint">{hint}</span> : null}
+      {error ? <span id={messageId} className="vg-field-error"><ServerMessage text={error} /></span> : hint ? <span id={messageId} className="vg-field-hint">{hint}</span> : null}
     </div>
   );
 }

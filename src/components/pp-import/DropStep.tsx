@@ -13,6 +13,7 @@ import { detectPpImport } from '@/server/pp-import';
 import s from './pp-import.module.css';
 import { useI18n } from '@/i18n/client';
 import { fill, type Lang, type T } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 export type DetectOk = Extract<DetectResponse, { ok: true }>;
 
@@ -185,7 +186,7 @@ export function DropStep({ templates, aiStatus, aiUsage = null, onDetected }: {
         )}
       </div>
       <input ref={input} type="file" accept={ACCEPT_ATTR} multiple hidden onChange={(e) => handle(e.currentTarget.files)} />
-      {error && <div role="alert" className="vg-form-error">{error}</div>}
+      {error && <div role="alert" className="vg-form-error"><ServerMessage text={error} /></div>}
 
       <div className="vg-form" style={{ gap: 10 }}>
         <Field name="templateId" label={t('Import template')}

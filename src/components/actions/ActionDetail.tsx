@@ -35,6 +35,7 @@ import { useActionRunner } from '@/components/feedback';
 import { useI18n } from '@/i18n/client';
 import { fill, type T } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
+import { useMessageT } from '@/components/ServerMessage';
 
 export type ActionDetailProps = {
   detail: ActionDetailView; rights: ActionRights; options: ActionFormOptions; currentUserId: string; today: string; verifyDefault: string;
@@ -53,6 +54,7 @@ const buttonDefs = (t: T): Record<DetailButton, { label: string; icon: string; p
 /** Fiche d'une action (problème, action, planification, source, vérification, coûts, fil, preuves, historique). */
 export function ActionDetail({ detail: d, rights, options, currentUserId, today, verifyDefault }: ActionDetailProps) {
   const { t } = useI18n();
+  const m = useMessageT();
   const BUTTONS = buttonDefs(t);
   const [step, setStep] = useState<Step>('view');
   // Avancement affiché à l'ouverture de la fenêtre : envoyé en « from » (refus d'un choix devenu caduc).
@@ -64,7 +66,7 @@ export function ActionDetail({ detail: d, rights, options, currentUserId, today,
   const back = () => { root.current?.dispatchEvent(new CustomEvent(FORM_SAVED_EVENT, { bubbles: true })); setStep('view'); };
   const done = (message?: string) => (s: FormState) => {
     setStep('view');
-    const parts = [message, s.ids?.length ? fill(s.ids.length > 1 ? t('Follow-up actions created: {ids}.') : t('Follow-up action created: {ids}.'), { ids: s.ids.join(', ') }) : null, ...(s.warnings ?? [])];
+    const parts = [message, s.ids?.length ? fill(s.ids.length > 1 ? t('Follow-up actions created: {ids}.') : t('Follow-up action created: {ids}.'), { ids: s.ids.join(', ') }) : null, ...(s.warnings ?? []).map(m)];
     setFlash(parts.filter(Boolean).join(' ') || null);
   };
 

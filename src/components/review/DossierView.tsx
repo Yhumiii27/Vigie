@@ -13,6 +13,7 @@ import {
 } from './dossier-parts';
 import { DEFAULT_LANG, fill, makeT, type T } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
+import { msgT } from '@/i18n/msg';
 
 /**
  * Contenu du dossier : calculé (préparatoire), figé à la saisie du compte rendu (dossier de séance), figé au visa
@@ -280,7 +281,7 @@ export function DossierView({ page, role, notice, t = makeT(DEFAULT_LANG) }: {
                       <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{c.standard}</td>
                       <td>{c.domain}</td>
                       <td>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Dot color={certDot(c.tone)} />{c.status?.label}</span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Dot color={certDot(c.tone)} />{c.status?.text ? msgT(t)(c.status.text) : c.status?.label}</span>
                         <div className="rd-muted" style={{ fontSize: 11 }}>{[CERT_TONE_LABELS[c.tone as CertTone], c.organization].filter(Boolean).join(' · ')}</div>
                       </td>
                       <td className="rd-muted">{c.note}</td>
@@ -584,7 +585,7 @@ export function DossierView({ page, role, notice, t = makeT(DEFAULT_LANG) }: {
         <Section n={n()} title={t('Environmental performance')} aside={fill(t('Year {year}'), { year: d.environment.year })}>
           {d.environment.certification && (
             <p className="rd-summary">
-              {d.environment.certification.standard} {d.environment.certification.engaged ? `· ${d.environment.certification.status}` : t('not committed · regulatory follow-up')}
+              {d.environment.certification.standard} {d.environment.certification.engaged ? `· ${d.environment.certification.statusText ? msgT(t)(d.environment.certification.statusText) : d.environment.certification.status}` : t('not committed · regulatory follow-up')}
               {d.environment.certification.note && <span className="rd-muted"> · {d.environment.certification.note}</span>}
             </p>
           )}

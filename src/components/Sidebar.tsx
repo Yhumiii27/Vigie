@@ -14,6 +14,7 @@ import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
 import { navCookie } from '@/lib/nav-state';
+import { ServerMessage } from '@/components/ServerMessage';
 
 export type NavSection = { key: string; label: string; items: { key: string; href: string; label: string; icon: string; badge?: number }[] };
 
@@ -149,7 +150,7 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
               </div>
             )}
             <div style={{ padding: '4px 2px 0' }}><SaveStatus pending={pending} label={t('Changing…')} /></div>
-            {error && !pending && <div role="alert" className="vg-form-error" style={{ marginTop: 6, fontSize: 12 }}>{error}</div>}
+            {error && !pending && <div role="alert" className="vg-form-error" style={{ marginTop: 6, fontSize: 12 }}><ServerMessage text={error} /></div>}
           </div>
 
           <nav aria-label={t('Main navigation')}>

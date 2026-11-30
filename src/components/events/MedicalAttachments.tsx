@@ -5,6 +5,7 @@ import { Attachments } from '@/components/Attachments';
 import { addEventFiles, classifyEventFileAsMedical, removeEventFile } from '@/server/events';
 import type { AttachmentItem } from '@/lib/rules/events';
 import { useI18n } from '@/i18n/client';
+import { ServerMessage } from '@/components/ServerMessage';
 
 /**
  * Pièces médicales d'un AT (certificat médical, avis d'arrêt, réserves… ; SEC-06) : animateur QHSE et direction seulement,
@@ -61,7 +62,7 @@ function Reclassify({ files }: { files: AttachmentItem[] }) {
         </button>
       </span>
       <span style={{ fontSize: 11, color: 'var(--vg-text-muted)' }}>{t('Irreversible: the document is then visible only to the QHSE coordinator and senior management; a mistake is corrected by removing it.')}</span>
-      {error && <span role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}>{error}</span>}
+      {error && <span role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></span>}
     </div>
   );
 }

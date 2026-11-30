@@ -31,6 +31,7 @@ import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
 import { msgT } from '@/i18n/msg';
+import { useMessageT } from '@/components/ServerMessage';
 
 /** Pièces jointes acceptées sur un plan : PDF, images, Word. */
 const PLAN_FILE_ACCEPT = 'application/pdf,image/*,.doc,.docx';
@@ -396,6 +397,7 @@ function PlanSheet({ plan, options, canManage, onEdit, onCancelPlan, onDeleted }
   plan: PlanView; options: PreventionOptions; canManage: boolean; onEdit: () => void; onCancelPlan: () => void; onDeleted: () => void;
 }) {
   const { t } = useI18n();
+  const m = useMessageT();
   const [eeOpen, setEeOpen] = useState(false);
   const [euOpen, setEuOpen] = useState(false);
   const { pending, error, run } = useRun();
@@ -584,19 +586,19 @@ function PlanSheet({ plan, options, canManage, onEdit, onCancelPlan, onDeleted }
             ? <ConfirmButton label={t('Delete the draft')} confirmLabel={t('Delete')} icon="ph-trash" pending={pending}
               question={t('Delete this draft entered by mistake? Its attachments are deleted.')}
               onConfirm={() => run(() => deletePlan(plan.id), onDeleted)} />
-            : <TipButton className="btn btn-secondary vg-btn-sm" disabled={!!plan.cancelBlock} tip={plan.cancelBlock} onClick={onCancelPlan}>
+            : <TipButton className="btn btn-secondary vg-btn-sm" disabled={!!plan.cancelBlock} tip={plan.cancelBlock ? m(plan.cancelBlock) : plan.cancelBlock} onClick={onCancelPlan}>
               <Icon name="ph-prohibit" size={13} />{t('Cancel the plan')}
             </TipButton>}
           {plan.startGap ? (
             // PRV-21 : clôture après un écart R. 4512-6 avec la trace des mesures immédiates prises.
-            <GapCloseButton disabled={!!plan.closeBlock} tooltip={plan.closeBlock ?? undefined} pending={pending}
+            <GapCloseButton disabled={!!plan.closeBlock} tooltip={plan.closeBlock ? m(plan.closeBlock) : undefined} pending={pending}
               question={unsignedAfterWork ? t('Plan not signed by both companies: the gap stays traced in the indicators and the plan’s history.')
                 : signedLate ? t('Plan signed after the start of the intervention: the R. 4512-6 gap stays traced in the indicators and the plan’s history.') : t('R. 4512-6 gap found at the start.')}
               onClose={(measures) => run(() => closePlan(plan.id, measures))} />
           ) : (
             <ConfirmButton label={t('Close the plan')} confirmLabel={t('Close#verb')} icon="ph-archive" pending={pending}
               question={t('Close this plan for good?')}
-              disabled={!!plan.closeBlock} tooltip={plan.closeBlock ?? undefined}
+              disabled={!!plan.closeBlock} tooltip={plan.closeBlock ? m(plan.closeBlock) : undefined}
               onConfirm={() => run(() => closePlan(plan.id))} />
           )}
         </div>

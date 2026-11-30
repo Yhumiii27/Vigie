@@ -9,6 +9,7 @@ import type { ActionBrief, AttachmentBrief } from '@/lib/data/audits';
 import styles from './audits.module.css';
 import { Tip } from '@/components/Tip';
 import { useI18n } from '@/i18n/client';
+import { ServerMessage } from '@/components/ServerMessage';
 
 /** Choix exclusif en contrôle segmenté, utilisable dans un ActionForm (champ radio `name`). */
 export function RadioSeg({ name, options, defaultValue, onChange }: {
@@ -88,7 +89,7 @@ export function DeleteButton({ run, onDone, label, note }: { run: () => Promise<
         })}>
         <i className="ph ph-trash" style={{ fontSize: 13 }} aria-hidden />{pending ? t('Deleting…') : t('Confirm the deletion')}
       </button>
-      {error && <span role="alert" style={{ flexBasis: '100%', textAlign: 'right', fontSize: 11.5, color: 'var(--tone-danger-fg)' }}>{error}</span>}
+      {error && <span role="alert" style={{ flexBasis: '100%', textAlign: 'right', fontSize: 11.5, color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></span>}
     </span>
   );
 }
@@ -129,7 +130,7 @@ export function FileList({ files, onRemove, icon = 'ph-file-text' }: { files: At
           ))}
         </div>
       ))}
-      {error && <span role="alert" style={{ fontSize: 11.5, color: 'var(--tone-danger-fg)' }}>{error}</span>}
+      {error && <span role="alert" style={{ fontSize: 11.5, color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></span>}
     </div>
   );
 }

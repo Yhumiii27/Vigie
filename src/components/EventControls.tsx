@@ -8,6 +8,7 @@ import { SaveStatus } from '@/components/feedback';
 import { TipButton, TipText } from '@/components/Tip';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 function useStepAction(run: () => Promise<{ error?: string }>) {
   const { t } = useI18n();
@@ -21,7 +22,7 @@ function useStepAction(run: () => Promise<{ error?: string }>) {
       setError(t('The operation failed. Reload the page and try again.'));
     }
   });
-  const errorNote = error && <span role="alert" style={{ flexBasis: '100%', fontSize: 11.5, color: 'var(--tone-danger-fg)', textAlign: 'right' }}>{error}</span>;
+  const errorNote = error && <span role="alert" style={{ flexBasis: '100%', fontSize: 11.5, color: 'var(--tone-danger-fg)', textAlign: 'right' }}><ServerMessage text={error} /></span>;
   return { pending, trigger, errorNote, t };
 }
 
@@ -102,7 +103,7 @@ export function MethodSeg({ id, method, disabled, hint }: { id: string; method: 
       </div>
       </Wrap>
       <SaveStatus pending={pending} />
-      {error && <span role="alert" style={{ flexBasis: '100%', fontSize: 11.5, color: 'var(--tone-danger-fg)', textAlign: 'right' }}>{error}</span>}
+      {error && <span role="alert" style={{ flexBasis: '100%', fontSize: 11.5, color: 'var(--tone-danger-fg)', textAlign: 'right' }}><ServerMessage text={error} /></span>}
     </>
   );
 }

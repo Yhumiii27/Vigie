@@ -15,7 +15,7 @@ const clean = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
  * Aide en ligne (UX-16) : bouton « Aide et glossaire » des outils communs de l'en-tête de page (COQUE.md § 3 : date · aide ·
  * cloche), fenêtre accessible au clavier (élément <dialog>, Échap pour
  * fermer) avec l'aide de l'écran affiché et le glossaire des indicateurs (TF1, TG, DUERP…), filtrable. Contenu statique de
- * src/lib/help.ts, sans service externe.
+ * src/lib/help.ts (chaînes sources anglaises, rendues par t()), sans service externe.
  */
 export function HelpButton() {
   const pathname = usePathname();
@@ -25,7 +25,8 @@ export function HelpButton() {
   const screen = helpScreenOf(pathname);
   const topic = screen ? SCREEN_HELP[screen] : undefined;
   const q = clean(query.trim());
-  const terms = GLOSSARY.filter((g) => !q || clean(`${g.term} ${g.definition}`).includes(q));
+  // Recherche dans la langue affichée (terme et définition traduits).
+  const terms = GLOSSARY.map((g) => ({ term: t(g.term), definition: t(g.definition) })).filter((g) => !q || clean(`${g.term} ${g.definition}`).includes(q));
   return (
     <>
       <button type="button" className="btn btn-ghost btn-icon" aria-label={t('Help and glossary')} title={t('Help and glossary')} aria-haspopup="dialog"
@@ -38,9 +39,9 @@ export function HelpButton() {
             {topic ? (
               <section aria-labelledby="vg-help-screen" style={{ display: 'grid', gap: 6 }}>
                 <h3 id="vg-help-screen" className="vg-h6" style={{ margin: 0 }}>{t('This screen')}</h3>
-                <p style={{ margin: 0, fontSize: 13, textWrap: 'pretty' }}>{topic.intro}</p>
+                <p style={{ margin: 0, fontSize: 13, textWrap: 'pretty' }}>{t(topic.intro)}</p>
                 <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4, fontSize: 12.5, color: 'var(--color-neutral-300)' }}>
-                  {topic.tips.map((tip) => <li key={tip} style={{ textWrap: 'pretty' }}>{tip}</li>)}
+                  {topic.tips.map((tip) => <li key={tip} style={{ textWrap: 'pretty' }}>{t(tip)}</li>)}
                 </ul>
               </section>
             ) : (

@@ -5,6 +5,7 @@ import { loadEntityHistory, type HistoryEntity } from '@/server/history';
 import type { ChangeEntry } from '@/lib/change-entry';
 import { ChangeLogEntries, ChangeLogSummary } from './ChangeLog';
 import { useI18n } from '@/i18n/client';
+import { ServerMessage } from '@/components/ServerMessage';
 
 /**
  * Historique chargé à l'ouverture du bloc (QUA-11) : le journal d'une fiche n'est plus envoyé avec toute la liste de
@@ -28,7 +29,7 @@ export function LazyChangeLog({ entity, id, title }: { entity: HistoryEntity; id
     <details className="vg-history" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open && entries === null && !pending) load(); }}>
       <ChangeLogSummary title={title ?? t('History')} count={entries?.length} />
       {entries ? <ChangeLogEntries entries={entries} />
-        : error ? <div role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)', paddingTop: 6 }}>{error}</div>
+        : error ? <div role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)', paddingTop: 6 }}><ServerMessage text={error} /></div>
           : <div style={{ fontSize: 12, color: 'var(--color-neutral-500)', paddingTop: 6 }} aria-busy="true">{t('Loading the history…')}</div>}
     </details>
   );

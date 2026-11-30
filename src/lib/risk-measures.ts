@@ -3,6 +3,8 @@
 
 import { fmtDate } from './dates';
 import { CONTROL_RESULTS, isBlockingControlResult, type ControlResult, type MeasureLinkKind, type Tone } from './domain';
+import { labelMsg } from '@/i18n/labels';
+import { composed, type Msg } from '@/i18n/msg';
 
 /** Faits nécessaires au calcul, selon l'élément lié. */
 export type MeasureFacts =
@@ -20,23 +22,25 @@ export type MeasureFacts =
  * - habilitation : titre retiré du suivi, ou titre requis expiré, jamais suivi ou sans prérequis valide chez un salarié du
  *   site de l'unité (aucun salarié ne le détient comme exigence : signalé sans invalider).
  */
-export function measureState(f: MeasureFacts, now: string): { valid: boolean; label: string; tone: Tone } {
+export function measureState(f: MeasureFacts, now: string): { valid: boolean; label: string; text: Msg; tone: Tone } {
   if (f.kind === 'control') {
-    if (f.archived) return { valid: false, label: 'Équipement réformé', tone: 'danger' };
-    if (isBlockingControlResult(f.lastResult)) return { valid: false, label: `Dernier contrôle : ${CONTROL_RESULTS[f.lastResult as ControlResult].label.toLowerCase()}`, tone: 'danger' };
-    if (f.nextOn < now) return { valid: false, label: `Contrôle dépassé depuis le ${fmtDate(f.nextOn)}`, tone: 'danger' };
-    return { valid: true, label: `À jour · prochain contrôle le ${fmtDate(f.nextOn)}`, tone: 'ok' };
+    if (f.archived) return { valid: false, ...composed('Equipment scrapped'), tone: 'danger' };
+    if (isBlockingControlResult(f.lastResult)) {
+      return { valid: false, ...composed('Last inspection: {result}', { result: { ...labelMsg(CONTROL_RESULTS[f.lastResult as ControlResult].label), lower: true } }), tone: 'danger' };
+    }
+    if (f.nextOn < now) return { valid: false, ...composed('Inspection overdue since {date}', { date: fmtDate(f.nextOn) }), tone: 'danger' };
+    return { valid: true, ...composed('Up to date · next inspection on {date}', { date: fmtDate(f.nextOn) }), tone: 'ok' };
   }
   if (f.kind === 'document') {
-    if (f.inForce === null) return { valid: true, label: 'Donnée de Codex indisponible', tone: 'warn' };
-    if (!f.inForce) return { valid: false, label: 'Plus aucune version en vigueur', tone: 'danger' };
-    if (f.nextReviewOn && f.nextReviewOn < now) return { valid: true, label: `En vigueur · revue périodique dépassée depuis le ${fmtDate(f.nextReviewOn)}`, tone: 'warn' };
-    return { valid: true, label: 'Version en vigueur', tone: 'ok' };
+    if (f.inForce === null) return { valid: true, ...composed('Codex data unavailable'), tone: 'warn' };
+    if (!f.inForce) return { valid: false, ...composed('No version in force any more'), tone: 'danger' };
+    if (f.nextReviewOn && f.nextReviewOn < now) return { valid: true, ...composed('In force · periodic review overdue since {date}', { date: fmtDate(f.nextReviewOn) }), tone: 'warn' };
+    return { valid: true, ...composed('Version in force'), tone: 'ok' };
   }
-  if (f.archived) return { valid: false, label: 'Titre retiré du suivi', tone: 'danger' };
-  if (f.lapsed > 0) return { valid: false, label: `${f.lapsed} salarié${f.lapsed > 1 ? 's' : ''} du site sans titre valide`, tone: 'danger' };
-  if (!f.required) return { valid: true, label: 'Exigé d’aucun salarié du site', tone: 'warn' };
-  return { valid: true, label: `${f.required} salarié${f.required > 1 ? 's' : ''} du site à jour`, tone: 'ok' };
+  if (f.archived) return { valid: false, ...composed('Title no longer tracked'), tone: 'danger' };
+  if (f.lapsed > 0) return { valid: false, ...composed(f.lapsed > 1 ? '{n} employees of the site without a valid title' : '{n} employee of the site without a valid title', { n: f.lapsed }), tone: 'danger' };
+  if (!f.required) return { valid: true, ...composed('Required of no employee of the site'), tone: 'warn' };
+  return { valid: true, ...composed(f.required > 1 ? '{n} employees of the site up to date' : '{n} employee of the site up to date', { n: f.required }), tone: 'ok' };
 }
 
 /** Liaison en cours d'un risque à un élément (cible selon le type), pour la fiche du risque. */
@@ -49,5 +53,7 @@ export type MeasureView = {
   href: string | null;
   valid: boolean;
   state: string;
+  /** État composé, rendu par msgT à l'affichage (`state` en est le français). */
+  stateText: Msg;
   tone: Tone;
 };

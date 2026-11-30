@@ -3,6 +3,7 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { MAX_BATCH_BYTES, MAX_FILES_PER_BATCH, fileBatchError } from '@/lib/attachments';
 import { fill, type T } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 const MB = 1024 * 1024;
 
@@ -30,7 +31,7 @@ export function checkPickedFiles(input: HTMLInputElement): string | null {
 
 /** Refus d'un choix de fichiers (checkPickedFiles), sous le champ. */
 export function FileError({ error }: { error: string | null }) {
-  return error ? <div role="alert" className="vg-form-error">{error}</div> : null;
+  return error ? <div role="alert" className="vg-form-error"><ServerMessage text={error} /></div> : null;
 }
 
 /** Bascule entre les vues d'une fenêtre (fiche, évaluation, historique…). */

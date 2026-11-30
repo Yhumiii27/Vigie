@@ -14,6 +14,7 @@ import { ARCHIVED_SITE_SUFFIX, withCurrent } from '@/lib/form-options';
 import { archiveWorkUnit, moveWorkUnit, restoreWorkUnit, saveWorkUnit } from '@/server/risks';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 /** URL de l'écran sur une unité donnée, en conservant le mode brut / résiduel. */
 const unitHref = (id: string | null, residual: boolean) => {
@@ -130,7 +131,7 @@ function UnitEditor({ unit, sites: activeSites, zones, unitLabels, viewSite, res
   return (
     <>
       <div style={{ position: 'relative' }}>
-        {error && <div role="alert" className="vg-form-error" style={{ marginBottom: 8 }}>{error}</div>}
+        {error && <div role="alert" className="vg-form-error" style={{ marginBottom: 8 }}><ServerMessage text={error} /></div>}
         <UnitFields unit={unit} sites={sites} zones={zones} unitLabels={unitLabels} defaultSiteId={unit.siteId ?? sites[0]?.[0] ?? ''} viewSite={viewSite} onCancel={onClose}
           onDone={(_, siteId) => {
             onClose();

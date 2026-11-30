@@ -25,6 +25,8 @@ import { saveAction } from '@/server/plan';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
+import { ServerMessage } from '@/components/ServerMessage';
+import { useMessageT } from '@/components/ServerMessage';
 
 export type { ActionDefaults } from '@/lib/action-view';
 
@@ -60,6 +62,7 @@ export function ActionFields({ options, defaults = {}, onDone, onCancel, legacyO
   options: ActionFormOptions; defaults?: ActionDefaults; onDone: (state: FormState) => void; onCancel?: () => void; legacyOriginLabel?: string | null;
 }) {
   const { t } = useI18n();
+  const m = useMessageT();
   const editing = !!defaults.id;
   const status = defaults.status && isAvancement(defaults.status) ? defaults.status : 'a_faire';
   const openedOn = defaults.openedOn ?? options.today;
@@ -126,7 +129,7 @@ export function ActionFields({ options, defaults = {}, onDone, onCancel, legacyO
         // Référence d'origine fixée à la création : renvoyée telle quelle (affichée en lecture seule).
         originRef: editing ? defaults.originRef ?? '' : undefined,
       }}>
-      {nonQse && <div role="alert" className="vg-warn-note"><i className="ph ph-warning" aria-hidden /><span>{NON_QSE_LINK_MESSAGE}</span></div>}
+      {nonQse && <div role="alert" className="vg-warn-note"><i className="ph ph-warning" aria-hidden /><span><ServerMessage text={NON_QSE_LINK_MESSAGE} /></span></div>}
       {health && <HealthWarning texts={[texts.problem, texts.detail]} />}
 
       <FormRow>
@@ -218,7 +221,7 @@ export function ActionFields({ options, defaults = {}, onDone, onCancel, legacyO
 
       <FormRow>
         <Field name="verifyDueOn" label={t('Planned verification')} hint={
-          verifyLocked ? t('Set: the action is verified.') : warnings.length ? <span className="vg-warn-text">{warnings.join(' ')}</span> : t('Effectiveness verification by the QHSE.')
+          verifyLocked ? t('Set: the action is verified.') : warnings.length ? <span className="vg-warn-text">{warnings.map(m).join(' ')}</span> : t('Effectiveness verification by the QHSE.')
         }>
           {verifyLocked
             ? <ReadOnly id="verifyDueOn" value={defaults.verifyDueOn ? fmtDate(defaults.verifyDueOn) : '—'} />

@@ -1,6 +1,6 @@
 import 'server-only';
 import { labelMsg } from '@/i18n/labels';
-import { titled } from '@/i18n/msg';
+import { titled, type Msg } from '@/i18n/msg';
 import { readRegisterDocuments } from '@/server/integrations/codex/views';
 import { QHSE_DEPARTMENTS } from '@/lib/rules/documents';
 import { cache } from 'react';
@@ -853,7 +853,7 @@ export async function buildReviewDossier(review: Review, reviews: Review[], opts
     },
     openEvents: env.envEvents.length,
     envClosed12: env.envClosed12,
-    certification: envCert ? { standard: envCert.standard, status: envCert.status.label, engaged: envCert.tone !== 'off', note: envCert.note } : null,
+    certification: envCert ? { standard: envCert.standard, status: envCert.status.label, statusText: envCert.status.text as Msg | undefined, engaged: envCert.tone !== 'off', note: envCert.note } : null,
   };
 
   // 13. Ressources et compétences

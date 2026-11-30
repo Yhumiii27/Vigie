@@ -10,6 +10,17 @@ import type { Msg } from './msg';
 
 /** Libellé français d'une table → chaîne source anglaise. */
 export const LABEL_EN: Record<string, string> = {
+  // Mentions obligatoires du registre des déchets et d'une filière (REGISTER_MENTIONS, STREAM_MENTIONS, src/lib/rules/environment.ts)
+  "SIRET de l'établissement": 'SIRET of the establishment',
+  'SIRET du transporteur': 'SIRET of the carrier',
+  'Adresse du transporteur': 'Address of the carrier',
+  'Récépissé du transporteur': 'Receipt of the carrier',
+  "SIRET de l'installation de destination": 'SIRET of the destination facility',
+  "Adresse de l'installation de destination": 'Address of the destination facility',
+  'Qualification du traitement final': 'Qualification of the final treatment',
+  'SIRET du collecteur': 'SIRET of the collector',
+  'Adresse du collecteur': 'Address of the collector',
+  'Récépissé du collecteur': 'Receipt of the collector',
   // Types d'événement (EVENT_TYPES)
   Accident: 'Accident',
   'Presque-accident': 'Near miss',

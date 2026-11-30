@@ -13,6 +13,7 @@ import { fmtDate } from '@/lib/dates';
 import { useI18n } from '@/i18n/client';
 import { labelT } from '@/i18n/labels';
 import { fill } from '@/i18n/translate';
+import { msgT } from '@/i18n/msg';
 
 // Personnes lues dans Cursus (D01, décision CV-10) : bouton « Actualiser depuis Cursus » de l'écran Habilitations et vue
 // « Personnel (Cursus) » (QHSE et direction) — fiches anciennes sans matricule à rattacher, fiches absentes de Cursus.
@@ -59,7 +60,7 @@ function ReassignButton({ person, present, canReassign }: { person: DepartedRow;
     <ReasonButton action={reassignResponsibilities} hidden={{ id: person.id }} label={t('Reassign')} icon="ph-users-three"
       title={fill(t('Reassign the responsibilities of {name}'), { name: person.name })} kicker={t('Staff (Cursus)')} submitLabel={t('Reassign')} width={520}
       disabled={!canReassign || !choices.length} tooltip={!canReassign ? t('Reserved for the QHSE coordinator.') : choices.length ? undefined : t('No present person to offer.')}
-      message={fill(t('{summary}: taken over by the chosen person at once; each item keeps its history, the reason is written there. A person present on several sites: select “All sites”.'), { summary: person.summary })}
+      message={fill(t('{summary}: taken over by the chosen person at once; each item keeps its history, the reason is written there. A person present on several sites: select “All sites”.'), { summary: msgT(t)(person.summaryText) })}
       placeholder={t('E.g. departure of the person, taken over by their successor')}
       before={(
         <Field name="targetId" label={t('Taken over by')}>
@@ -130,7 +131,7 @@ export function PeoplePanel({ admin, siteLabels, canReassign }: { admin: PeopleA
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {admin.departed.map((p) => (
               <Row key={p.id} p={p} siteLabels={siteLabels}>
-                <span style={{ fontSize: 11.5, color: 'var(--vg-text-muted)', flex: '1 1 200px' }}>{fill(t('Left on {date}'), { date: fmtDate(p.leftOn) })} · {p.summary}</span>
+                <span style={{ fontSize: 11.5, color: 'var(--vg-text-muted)', flex: '1 1 200px' }}>{fill(t('Left on {date}'), { date: fmtDate(p.leftOn) })} · {msgT(t)(p.summaryText)}</span>
                 <ReassignButton person={p} present={admin.present} canReassign={canReassign} />
               </Row>
             ))}

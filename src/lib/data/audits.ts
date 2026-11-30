@@ -103,7 +103,7 @@ export type AuditGroup = {
 export type CertView = Certification & {
   /** AUD-22 : site couvert (« Tous les sites » : certificat de l'entreprise). */
   site: string;
-  state: { label: string; tone: Tone };
+  state: { label: string; text: Msg; tone: Tone };
   nextAudit: { id: number; year: number; plannedOn: string } | null;
   lastAudit: { id: number; year: number; doneOn: string | null; findingCount: number } | null;
   files: AttachmentBrief[];

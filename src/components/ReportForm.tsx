@@ -11,6 +11,7 @@ import { EVENT_TYPES, REPORT_TYPE_KEYS } from '@/lib/domain';
 import { useI18n } from '@/i18n/client';
 import { labelT } from '@/i18n/labels';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 type Props = {
   siteLabel: string;
@@ -248,7 +249,7 @@ export function ReportForm({ siteLabel, siteId, defaultLocation, topPadding = 62
                 ? <>{t('Sent anonymously, it will not appear in “My reports”: note its reference.')}</>
                 : <>{t('You will follow its progress in “My reports”.')}</>}
           </span>
-          {sent.warning && <span role="alert" style={{ fontSize: 12.5, color: 'var(--tone-warn-fg)', textWrap: 'pretty' }}>{sent.warning}</span>}
+          {sent.warning && <span role="alert" style={{ fontSize: 12.5, color: 'var(--tone-warn-fg)', textWrap: 'pretty' }}><ServerMessage text={sent.warning} /></span>}
           <button type="button" className="btn btn-secondary" onClick={reset} style={{ minHeight: 44 }}>{t('New report')}</button>
           {myReportsHref && !publicMode && (
             <Link href={myReportsHref} className="btn btn-ghost" style={{ minHeight: 44, fontSize: 13.5 }}>
@@ -438,7 +439,7 @@ export function ReportForm({ siteLabel, siteId, defaultLocation, topPadding = 62
         </div>
       )}
 
-      {error && <div role="alert" style={{ fontSize: 12.5, color: 'var(--tone-danger-fg)' }}>{error}</div>}
+      {error && <div role="alert" style={{ fontSize: 12.5, color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></div>}
 
       <button type="button" className="btn btn-primary btn-block" onClick={submit} disabled={pending || preparing} style={{ minHeight: 48, fontSize: 15 }}>
         <i className="ph ph-paper-plane-right" style={{ fontSize: 17 }} aria-hidden />{pending ? t('Sending…') : t('Send the report')}

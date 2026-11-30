@@ -4,6 +4,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { FAILURE_MESSAGE, feedbackOf, type Feedback, type FeedbackTone } from '@/lib/feedback';
 import { useI18n } from '@/i18n/client';
+import { ServerMessage, useMessageT } from '@/components/ServerMessage';
 
 // Retours d'état communs (UX-14) : annonce d'un enregistrement ou d'un échec (`announce`, affichée et lue par le
 // `StatusToaster` de la coque), exécution d'une server action sans formulaire avec attente et erreur (`useActionRunner`),
@@ -56,11 +57,13 @@ export function StatusToaster() {
 }
 
 function Toast({ item, onClose }: { item: Feedback; onClose: () => void }) {
+  const { t } = useI18n();
+  const m = useMessageT();
   return (
     <div className={`vg-toast is-${item.tone}`}>
       <i className={`ph ${item.tone === 'error' ? 'ph-warning-circle' : item.tone === 'info' ? 'ph-info' : 'ph-check-circle'}`} aria-hidden />
-      <span style={{ flex: 1, minWidth: 0 }}>{item.message}</span>
-      <button type="button" className="vg-text-btn" onClick={onClose} aria-label="Fermer le message">
+      <span style={{ flex: 1, minWidth: 0 }}>{m(item.message)}</span>
+      <button type="button" className="vg-text-btn" onClick={onClose} aria-label={t('Close the message')}>
         <i className="ph ph-x" aria-hidden />
       </button>
     </div>
@@ -128,7 +131,7 @@ export function SaveStatus({ pending, error, label, className }: { pending: bool
       <span role="status" aria-live="polite" className={`vg-save-status${className ? ` ${className}` : ''}`}>
         {pending && <><span className="vg-spinner" aria-hidden />{label ?? t('Saving…')}</>}
       </span>
-      {error && !pending && <div role="alert" className="vg-form-error">{error}</div>}
+      {error && !pending && <div role="alert" className="vg-form-error"><ServerMessage text={error} /></div>}
     </>
   );
 }

@@ -7,6 +7,7 @@ import { linkAction, unlinkAction } from '@/server/links';
 import { TipButton } from '@/components/Tip';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
+import { ServerMessage } from '@/components/ServerMessage';
 
 type Option = readonly [value: string, label: string];
 
@@ -64,7 +65,7 @@ export function LinkActionButton({ link, actions = [], current, label, className
             <i className="ph ph-link-break" style={{ fontSize: 13 }} aria-hidden />{t('Detach')}
           </TipButton>
         )}
-        {error && <span role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}>{error}</span>}
+        {error && <span role="alert" style={{ fontSize: 12, color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></span>}
       </span>
     );
   }
@@ -105,7 +106,7 @@ export function LinkActionForm({ link, actions, onDone, onCancel }: { link: stri
       <Field name="actionId" label={t('Action')} hint={t('Open actions of the action plan (neither verified nor abandoned).')}>
         <Select name="actionId" options={actions} placeholder={t('Choose…')} value={picked} onChange={(e) => setPicked(e.target.value)} autoFocus />
       </Field>
-      {error && <div role="alert" className="vg-form-error">{error}</div>}
+      {error && <div role="alert" className="vg-form-error"><ServerMessage text={error} /></div>}
       <div className="dialog-actions">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>{t('Cancel')}</button>
         <button type="button" className="btn btn-primary" disabled={!picked || pending} onClick={submit}>

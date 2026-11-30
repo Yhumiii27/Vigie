@@ -17,6 +17,7 @@ import { withCurrent } from '@/lib/form-options';
 import { useI18n } from '@/i18n/client';
 import { fill, type T } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
+import { ServerMessage } from '@/components/ServerMessage';
 
 const SOURCE_OPTIONS = (t: T) => REVIEW_SOURCE_KEYS.map((k) => [k, labelT(t)(REVIEW_SOURCES[k].label)] as const);
 const KIND_OPTIONS = (t: T) => REVIEW_KIND_KEYS.map((k) => [k, labelT(t)(REVIEW_KINDS[k].label)] as const);
@@ -235,7 +236,7 @@ export function CloseReviewButton({ id, allSites }: { id: number; allSites: bool
           <i className="ph ph-seal-check" style={{ fontSize: 13 }} aria-hidden />{pending ? t('Closing…') : t('Confirm the closing')}
         </button>
       </span>
-      {error && <span role="alert" style={{ fontSize: 11.5, color: 'var(--tone-danger-fg)' }}>{error}</span>}
+      {error && <span role="alert" style={{ fontSize: 11.5, color: 'var(--tone-danger-fg)' }}><ServerMessage text={error} /></span>}
     </span>
   );
 }

@@ -87,7 +87,7 @@ const loadCertificationIndicators = cache(async (now: string): Promise<Map<strin
     const next = items.filter((p) => p.certificationId === c.id && !p.done)
       .map((p) => p.plannedOn ?? `${p.year}-${String(p.month).padStart(2, '0')}-31`).sort()[0] ?? null;
     const state = certificationStatus(c, next, now);
-    return [c.id, { label: `${c.standard} · ${state.label}`, tone: state.tone, href: `/audits?referentiel=${encodeURIComponent(c.id)}`, gap: state.tone === 'danger' }];
+    return [c.id, { label: `${c.standard} · ${state.label}`, text: { en: '{standard} · {state}', values: { standard: c.standard, state: state.text } }, tone: state.tone, href: `/audits?referentiel=${encodeURIComponent(c.id)}`, gap: state.tone === 'danger' }];
   }));
 });
 

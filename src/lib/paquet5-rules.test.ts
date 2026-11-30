@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { msgT, type Msg } from '@/i18n/msg';
+import { makeT } from '@/i18n/translate';
 import { francDaysDeadline, mpQuestionnaireDeadline } from '@/lib/rules/event-deadlines';
 import { HEALTH_FIELDS, HEALTH_FORM_FIELDS, MP_FIELDS, withoutHealth } from '@/lib/rules/events';
 import { bsdRefusalErrors, BSD_STATUS } from '@/lib/rules/environment';
@@ -91,9 +93,17 @@ describe('VEI-10 et VEI-11 : exigences et contrôles', () => {
   });
 });
 
+// VG-N01 : le libellé composé (`text`), rendu en français, redonne exactement `label` ; en anglais, il en diffère.
+const shown = (s: { label: string; text: Msg; tone: string }) => {
+  const { text, ...rest } = s;
+  expect(msgT(makeT('fr'))(text)).toBe(rest.label);
+  expect(msgT(makeT('en'))(text)).not.toBe(rest.label);
+  return rest;
+};
+
 describe('AUD-08 et AUD-09 : certification et constats', () => {
   it('certificat suspendu : statut danger', () => {
-    expect(certificationStatus({ tone: 'ok', status: '', validUntil: '2028-12-14', suspendedOn: '2026-10-01' }, '2026-11-17', NOW))
+    expect(shown(certificationStatus({ tone: 'ok', status: '', validUntil: '2028-12-14', suspendedOn: '2026-10-01' }, '2026-11-17', NOW)))
       .toEqual({ label: 'Certificat suspendu depuis le 01/10/2026', tone: 'danger' });
     expect(certificationStatus({ tone: 'ok', status: '', validUntil: '2028-12-14', suspendedOn: null }, '2026-11-17', NOW).tone).not.toBe('danger');
   });
