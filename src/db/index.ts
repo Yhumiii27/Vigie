@@ -8,6 +8,7 @@ import { startMaintenance } from './maintenance';
 import { scheduledTasks, startScheduler } from './scheduler';
 import { MIGRATION_LOCK_SQL, MIGRATION_UNLOCK_SQL, MIGRATIONS_DIR, SERVER_SCHEMA, hasLegacyServerLayout, migrateServer, refuseNewerDatabase, type Query } from './migrations';
 import * as schema from './schema';
+import { notifyingCommit } from './after-commit';
 import { withTransactionFiles } from './pending-files';
 import type { Db, DbEngine, Tx } from './types';
 import { log } from '@/lib/log';
@@ -93,15 +94,16 @@ async function openPostgres(url: string, storage: StorageConfig): Promise<Opened
 }
 
 /**
- * Chaque db.transaction() : verrou d'écriture du serveur (`before`), et fichiers de pièces jointes écrits pendant la
- * transaction effacés si elle est annulée (PRD-13, src/db/pending-files.ts).
+ * Chaque db.transaction() : verrou d'écriture du serveur (`before`), fichiers de pièces jointes écrits pendant la
+ * transaction effacés si elle est annulée (PRD-13, src/db/pending-files.ts), et abonné prévenu après la validation
+ * (tâches publiées, src/db/after-commit.ts).
  */
 function wrapTransactions(db: Db, before?: (tx: Tx) => Promise<unknown>) {
   const transaction = db.transaction.bind(db);
-  db.transaction = ((fn, config) => withTransactionFiles(() => transaction(async (tx) => {
+  db.transaction = ((fn, config) => notifyingCommit(() => withTransactionFiles(() => transaction(async (tx) => {
     if (before) await before(tx);
     return fn(tx);
-  }, config))) as Db['transaction'];
+  }, config)))) as Db['transaction'];
 }
 
 /**

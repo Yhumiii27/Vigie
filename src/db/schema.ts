@@ -16,6 +16,7 @@ import {
   ECO_APPROVAL_KEY_CODES, ECO_DECISION_CODES, ECO_APPROVAL_VIA_CODES, EFFECTIVITY_TARGET_CODES, EFFECTIVITY_DISPOSITION_CODES,
   OUTBOUND_STATUS_CODES, OUTBOUND_TARGET_CODES, OUTBOUND_KIND_CODES,
   ASSESSMENT_STANDARD_CODES, ASSESSMENT_STATUS_CODES, CONFORMITY_LEVEL_CODES, LOCKOUT_ENERGY_CODES, LOCKOUT_STATUS_CODES, DASHBOARD_ROLE_CODES,
+  TASK_ACTION_CODES, TASK_NATURE_CODES, TASK_PRIORITY_CODES, TASK_STATE_CODES,
 } from '../lib/state-keys';
 
 // Conventions de traçabilité (jamais de suppression physique d'un enregistrement métier tracé) :
@@ -2180,4 +2181,46 @@ export const dashboardLayouts = pgTable('dashboard_layouts', {
   uniqueIndex('dashboard_layouts_role_unique').on(t.role).where(sql`person_id is null`),
   check('dashboard_layouts_owner_check', sql`(${t.personId} is null) <> (${t.role} is null)`),
   check('dashboard_layouts_role_check', sql`${t.role} is null or ${inList(t.role, DASHBOARD_ROLE_CODES)}`),
+]);
+
+// ─── Tâches publiées (contrat commun taches-v1 de Norma 2.4, décision du propriétaire du 27/11/2026, migration 0036) ───
+//
+// Projection `taches_publiees` du contrat : une ligne par échéance et par personne responsable, réécrite par
+// src/lib/data/published-tasks.ts (après chaque transaction d'écriture et à chaque passage du planificateur) d'après les
+// échéances par personne (computePersonTodo, PRD-12). Lue seulement par la requête de référence de `vigie.pub_taches`
+// (docs/specs/taches-publiees.md), définie et appliquée par Matrix ; jamais relue pour décider. Jamais une échéance qui
+// révèle une donnée de santé. Une échéance disparue est retirée de la projection (l'historique reste dans le journal de
+// la fiche).
+export const publishedTasks = pgTable('published_tasks', {
+  taskId: text('task_id').notNull(), // clé de l'échéance (revue-decision|12…) ou empreinte de sa clé par défaut
+  personId: text('person_id').notNull().references(() => people.id), // responsable désigné (ownerIds)
+  personOid: uuid('person_oid'), // identifiant Clavis (people.entra_object_id) ; seules ces lignes sont publiées
+  nature: text('nature').notNull(), // TASK_NATURE_CODES
+  type: text('type').notNull(), // code stable du type d'échéance (taskTypeCode)
+  typeLabel: text('type_label').notNull(), // libellé français du type (TodoItem.kind)
+  typeLabelEn: text('type_label_en'),
+  title: text('title').notNull(), // intitulé français de l'échéance (jamais de donnée de santé)
+  state: text('state').notNull().default('a_faire'), // TASK_STATE_CODES
+  dueOn: date('due_on', { mode: 'string' }),
+  priority: text('priority').notNull(), // TASK_PRIORITY_CODES
+  actions: text('actions').array().notNull(), // TASK_ACTION_CODES
+  sensitive: boolean('sensitive').notNull().default(false),
+  siteCode: text('site_code'), // site de l'échéance (code de Matrix, D14), null : commune à l'entreprise
+  link: text('link').notNull(), // lien profond absolu
+  version: text('version').notNull(), // empreinte de la clé d'état (gravité, date d'échéance)
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.taskId, t.personId] }),
+  index('published_tasks_person_oid_idx').on(t.personOid),
+  check('published_tasks_task_check', sql`btrim(${t.taskId}) <> '' and length(${t.taskId}) <= 200`),
+  check('published_tasks_nature_check', inList(t.nature, TASK_NATURE_CODES)),
+  check('published_tasks_type_check', sql`${t.type} ~ '^[a-z][a-z0-9_]{0,59}$'`),
+  check('published_tasks_labels_check', sql`btrim(${t.typeLabel}) <> '' and btrim(${t.title}) <> '' and (${t.typeLabelEn} is null or btrim(${t.typeLabelEn}) <> '')`),
+  check('published_tasks_state_check', inList(t.state, TASK_STATE_CODES)),
+  check('published_tasks_priority_check', inList(t.priority, TASK_PRIORITY_CODES)),
+  check('published_tasks_actions_check', sql`cardinality(${t.actions}) > 0 and ${t.actions} <@ array[${sql.raw(sqlList(TASK_ACTION_CODES))}]::text[]`),
+  check('published_tasks_site_check', sql`${t.siteCode} is null or btrim(${t.siteCode}) <> ''`),
+  check('published_tasks_link_check', sql`${t.link} ~ '^https?://'`),
+  check('published_tasks_version_check', sql`btrim(${t.version}) <> ''`),
 ]);
