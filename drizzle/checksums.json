@@ -180,6 +180,11 @@
       "when": 1795533962600,
       "sql": "b2af8b35903f0a025af6f08e332cb6bdbdb1e123b36504ea3157ed8b6fd6533b",
       "snapshot": "c93d11cc0fdce954febf15b5bb25bb612b67bf67ef3c7b6e04ab08d3df0e5b76"
+    },
+    "0036_published_tasks": {
+      "when": 1796289815085,
+      "sql": "1f06dcbff9976f7dbf4f5e7ae1e62d4e5d8d39bfc87d57be632a379d93cfd2f6",
+      "snapshot": "cdfac67403aca94f6d96421b1e40073e29f48fee75124746209343f0594fcbab"
     }
   }
 }

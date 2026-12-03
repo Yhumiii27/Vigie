@@ -12,7 +12,8 @@
 // transmises à Codex, à chaque passage, serveur Next.js seulement) ;
 // rappel du mercredi par e-mail (ACT-33), seulement quand un transport d'e-mail existe
 // (VIGIE_MAIL_TRANSPORT ≠ aucun) ; échéances par personne (PRD-12, src/lib/data/person-todo.ts), calculées toutes les heures
-// hors requête et gardées en mémoire pour un futur canal sortant, dans le serveur Next.js seulement (instrumentation :
+// hors requête et gardées en mémoire pour un futur canal sortant ; tâches publiées (contrat taches-v1 de Norma 2.4, à chaque
+// passage, src/lib/data/published-tasks.ts), dans le serveur Next.js seulement (instrumentation :
 // src/lib/server-runtime.ts ; jamais dans les scripts ni les tests). Les passages s'exécutent dans le contexte racine du
 // serveur, jamais dans celui de la requête qui a ouvert la base.
 
@@ -57,6 +58,27 @@ export function personTodoTask(intervalMs = PERSON_TODO_INTERVAL_MS): ScheduledT
         late: digest.people.reduce((n, p) => n + p.late, 0),
         ms: Date.now() - started,
       });
+    },
+  };
+}
+
+/** Nom de la tâche des tâches publiées (contrat taches-v1 de Norma 2.4, journal du serveur). */
+export const PUBLISHED_TASKS_TASK = 'Tâches publiées';
+
+/**
+ * Tâches publiées (contrat commun taches-v1 de Norma 2.4) : projection `published_tasks` réécrite à chaque passage (10 min,
+ * donc au plus toutes les 15 minutes comme le demande le contrat) pour les échéances qui arrivent avec la date ; au premier
+ * passage, la projection s'abonne aussi aux écritures validées (src/lib/data/published-tasks.ts, followCommits).
+ */
+export function publishedTasksTask(): ScheduledTask {
+  let subscribed = false;
+  return {
+    name: PUBLISHED_TASKS_TASK,
+    async run(_db, now) {
+      const { followCommits, rebuildPublishedTasks } = await import('@/lib/data/published-tasks');
+      if (!subscribed) { followCommits(); subscribed = true; }
+      const rows = await rebuildPublishedTasks(now);
+      log.info('scheduler.published-tasks', 'Tâches publiées réécrites', { rows });
     },
   };
 }
@@ -134,7 +156,7 @@ type TaskConfig = Pick<VigieConfig, 'mailTransport' | 'mailDir' | 'mailFrom' | '
 export function scheduledTasks(c: TaskConfig): ScheduledTask[] {
   const tasks: ScheduledTask[] = [];
   // Serveur Next.js seulement (sessions et chargements des écrans) : ni scripts (vigie-db), ni tests.
-  if (serverRuntime()) tasks.push(personTodoTask(), sharedReferencesTask(), inboundRequestsTask(), outboundMessagesTask());
+  if (serverRuntime()) tasks.push(personTodoTask(), publishedTasksTask(), sharedReferencesTask(), inboundRequestsTask(), outboundMessagesTask());
   const transport = createTransport(c);
   if (transport) {
     tasks.push({

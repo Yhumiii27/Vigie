@@ -24,6 +24,8 @@ const REFERENCE_QUERIES: { view: string; doc: string }[] = [
   // D12 (lot 5 de M-02) : les quatre publications de Matrix sur les tables des modifications techniques.
   ...['pub_ordres_modification', 'pub_eco_approbations', 'pub_eco_effectivite', 'pub_demandes_modification']
     .map((view) => ({ view, doc: 'docs/specs/modifications-techniques.md' })),
+  // Contrat commun taches-v1 de Norma 2.4 : tâches et approbations de Vigie (projection published_tasks, migration 0036).
+  { view: 'pub_taches', doc: 'docs/specs/taches-publiees.md' },
 ];
 
 type Row = Record<string, unknown>;
@@ -114,13 +116,14 @@ describe('décision M-18 : vues pub_ définies par Matrix', () => {
       // Les vues des migrations et la requête des études sont bien vues (sinon le garde-fou ne garderait rien).
       expect([...new Set(used.map((r) => String(r.view_name)))].sort()).toEqual([
         'pub_controles', 'pub_demandes_modification', 'pub_eco_approbations', 'pub_eco_effectivite', 'pub_etudes_securite', 'pub_hse_projet',
-        'pub_journal', 'pub_non_conformites', 'pub_ordres_modification',
+        'pub_journal', 'pub_non_conformites', 'pub_ordres_modification', 'pub_taches',
       ]);
       expect(published.has('process_safety_studies.capex_code')).toBe(true);
       expect(published.has('ecos.from_revision')).toBe(true);
       expect(published.has('ecrs.requester_ref')).toBe(true);
       expect(published.has('eco_effectivity.fitted_revision')).toBe(true);
       expect(published.has('actions.safety_study_blocking')).toBe(true);
+      expect(published.has('published_tasks.person_oid')).toBe(true);
       const problems = journal.filter((e) => e.idx > LAST_MIGRATION_WITH_VIEWS).flatMap((e) =>
         breakingChanges(migrationSql(e.tag))
           .filter((c) => (c.column ? published.has(`${c.table}.${c.column}`) : tables.has(c.table)))

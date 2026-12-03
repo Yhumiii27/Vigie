@@ -119,3 +119,11 @@ export const LOCKOUT_ENERGY_CODES = ['electrique', 'mecanique', 'hydraulique', '
 export const LOCKOUT_STATUS_CODES = ['preparee', 'posee', 'verifiee', 'levee', 'annulee'] as const;
 /** dashboard_layouts.role : rôles dont le tableau de bord est configurable (DASHBOARD_ROLES, src/lib/dashboard-cards.ts) — TDB-19. */
 export const DASHBOARD_ROLE_CODES = ['Animateur QHSE', 'Direction'] as const;
+/**
+ * published_tasks (contrat commun taches-v1 de Norma 2.4, § 2 ; src/lib/rules/published-tasks.ts) : codes du contrat stockés
+ * tels quels — nature, état (Vigie ne publie que `a_faire`), priorité, actions.
+ */
+export const TASK_NATURE_CODES = ['tache', 'approbation'] as const;
+export const TASK_STATE_CODES = ['a_faire', 'en_cours', 'en_attente', 'faite', 'annulee'] as const;
+export const TASK_PRIORITY_CODES = ['normale', 'haute'] as const;
+export const TASK_ACTION_CODES = ['ouvrir', 'commenter', 'approuver', 'refuser', 'demarrer', 'suspendre', 'reprendre', 'terminer'] as const;
