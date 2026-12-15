@@ -9,17 +9,19 @@
 # Installation, configuration Entra ID, sauvegardes et mises à jour : docs/EXPLOITATION.md.
 
 ARG NODE_VERSION=22
+# Version d'Alpine figée : la plus récente ne publie plus postgresql16-client (15 déc. 2026).
+ARG ALPINE_VERSION=3.22
 # Version majeure du serveur PostgreSQL utilisé : pg_dump et pg_restore (sauvegardes) doivent être de la même version.
 ARG PG_MAJOR=16
 
 # ─── Dépendances (développement compris : construction) ─────────────────────
-FROM node:${NODE_VERSION}-alpine AS deps
+FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION} AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 # ─── Construction : serveur autonome + outil vigie-db ───────────────────────
-FROM node:${NODE_VERSION}-alpine AS build
+FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION} AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 VIGIE_STANDALONE=1
 COPY --from=deps /app/node_modules ./node_modules
@@ -27,7 +29,7 @@ COPY . .
 RUN npm run build && npm run build:ops && mkdir -p public
 
 # ─── Exécution ──────────────────────────────────────────────────────────────
-FROM node:${NODE_VERSION}-alpine AS runtime
+FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION} AS runtime
 ARG PG_MAJOR
 RUN apk add --no-cache tini su-exec tzdata postgresql${PG_MAJOR}-client \
  && addgroup -S -g 10001 vigie && adduser -S -D -H -u 10001 -G vigie -h /app vigie \
