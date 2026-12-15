@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { TONE, type Tone } from '@/lib/domain';
 import { CloseLabel, MissingDefault } from './SharedText';
 
-export function Icon({ name, size = 14, style }: { name: string; size?: number; style?: CSSProperties }) {
-  return <i className={`ph ${name}`} style={{ fontSize: size, ...style }} aria-hidden />;
+export function Icon({ name, size = 14, style, className }: { name: string; size?: number; style?: CSSProperties; className?: string }) {
+  return <i className={`ph ${name}${className ? ` ${className}` : ''}`} style={{ fontSize: size, ...style }} aria-hidden />;
 }
 
 export function Dot({ color, size = 7 }: { color: string; size?: number }) {

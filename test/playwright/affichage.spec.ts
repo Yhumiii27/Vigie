@@ -83,3 +83,43 @@ test('recherche de pages ⌘K', async ({ page, context, baseURL }) => {
   await input.press('Enter');
   await expect(page).toHaveURL(/\/veille$/);
 });
+
+// Norma 3.3 (COQUE.md § 2 ter) : au-delà de 1024 px, barre en rail d'icônes ; une souris arrêtée la déploie par-dessus la
+// page, elle se replie à la sortie ; un clic direct sur une icône ouvre la page sans la déployer ; réglage par l'épingle
+// gardé dans le cookie commun atrium-nav.
+test('barre latérale en verre : rail, survol, clic direct, réglage', async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await asRole(context, baseURL!, 'Animateur QHSE', 'site_a');
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const side = page.locator('.coque-side');
+  const width = () => side.evaluate((el) => Math.round(el.getBoundingClientRect().width));
+  const mainLeft = () => page.locator('.coque-main').evaluate((el) => Math.round(el.getBoundingClientRect().left));
+  await expect(side).toHaveClass(/is-narrow/);
+  expect(await width()).toBe(72);
+  const left = await mainLeft();
+
+  // Survol arrêté : déployée par-dessus la page (le contenu ne bouge pas).
+  await page.mouse.move(40, 300);
+  await page.waitForTimeout(700);
+  await expect(side).not.toHaveClass(/is-narrow/);
+  await expect.poll(width).toBe(232);
+  expect(await mainLeft()).toBe(left);
+  // Sortie : repliée.
+  await page.mouse.move(900, 400);
+  await expect(side).toHaveClass(/is-narrow/);
+
+  // Clic direct sur une icône : la page s'ouvre, la barre reste en rail.
+  const link = page.getByRole('navigation', { name: 'Menu commun' }).getByRole('link', { name: /^Plan d.actions/ });
+  await expect(link).toHaveAttribute('title', /^Plan d.actions/);
+  await link.click();
+  await expect(page).toHaveURL(/\/actions$/);
+  await expect(side).toHaveClass(/is-narrow/);
+
+  // Réglage : « Toujours déployé », gardé dans le cookie commun.
+  await page.mouse.move(900, 400);
+  await page.getByRole('button', { name: 'Comportement du menu' }).click();
+  await page.getByRole('button', { name: 'Toujours déployé', exact: true }).click();
+  await expect(side).not.toHaveClass(/is-narrow/);
+  expect((await context.cookies()).find((c) => c.name === 'atrium-nav')?.value).toBe('open.450');
+});

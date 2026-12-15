@@ -8,7 +8,7 @@ import { LOGOUT_PATH, MY_SPACE_PATH } from '@/lib/auth/paths';
 import { SaveStatus, useActionRunner } from './feedback';
 import { menuItemProps, useMenu } from './Menu';
 import { SitesManager, type SiteAdmin } from './SitesManager';
-import { BaseNav, NavSection as CoqueNavSection, NavSections, PageSearch, Sidebar as CoqueSidebar, ToolLogo, useCoque, type PageHit } from './coque';
+import { BaseNav, NavSection as CoqueNavSection, NavSections, PageSearch, Sidebar as CoqueSidebar, ToolLogo, isNarrow, useCoque, type PageHit } from './coque';
 import { Icon } from './ui';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
@@ -51,11 +51,16 @@ export type SidebarProps = {
 
 const isActive = (pathname: string, href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
 
-/** Barre latérale (Norma 2.1, COQUE.md § 2) : marque, recherche de pages ⌘K, site choisi, sections repliables, compte. */
+/**
+ * Barre latérale (Norma 3.3, COQUE.md § 2 et § 2 ter) : marque et réglage du comportement (épingle), recherche de pages ⌘K,
+ * site choisi, sections repliables, compte ; au-delà de 1024 px panneau de verre, réduit en rail d'icônes par défaut.
+ */
 export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, closed = [], base }: SidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
-  const { closeNav } = useCoque();
+  const { closeNav, navPref, peek } = useCoque();
+  // Barre réduite en rail (Norma 3.3) : le libellé d'une entrée n'est lu que par les aides techniques, l'infobulle le montre.
+  const tip = (label: string) => (isNarrow(navPref, peek) ? label : undefined);
   const [manageSites, setManageSites] = useState(false);
   const [folded, setFolded] = useState<string[]>(closed);
   const toggle = (key: string) => setFolded((cur) => {
@@ -88,12 +93,13 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
     <>
       {/* EVT-22 : espace salarié mobile, sur téléphone (tiroir de navigation) seulement. */}
       <Link href={MY_SPACE_PATH} className="coque-entry vg-narrow-only" onClick={() => closeNav()}>
-        <Icon name="ph-user-circle" size={16} />
+        <Icon name="ph-user-circle" size={16} className="coque-entry-icon" />
         <span className="coque-entry-label">{t('My space · actions, qualifications')}</span>
       </Link>
       {demo && (
-        <Link href="/apercu-mobile" className="coque-entry" onClick={() => closeNav()} aria-current={isActive(pathname, '/apercu-mobile') ? 'page' : undefined}>
-          <Icon name="ph-device-mobile" size={16} />
+        <Link href="/apercu-mobile" className="coque-entry" onClick={() => closeNav()} aria-current={isActive(pathname, '/apercu-mobile') ? 'page' : undefined}
+          title={tip(t('Mobile preview · field report'))}>
+          <Icon name="ph-device-mobile" size={16} className="coque-entry-icon" />
           <span className="coque-entry-label">{t('Mobile preview · field report')}</span>
         </Link>
       )}
@@ -105,7 +111,7 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
             <span className="coque-who-name">{user.name}<span className="vg-sr-only">, </span></span>
             <span className="coque-who-role">{labelT(t)(role)}</span>
           </span>
-          <Icon name="ph-caret-up-down" size={12} style={{ marginLeft: 'auto', color: 'var(--color-neutral-500)' }} />
+          <Icon name="ph-caret-up-down" size={12} className="coque-user-caret" style={{ marginLeft: 'auto', color: 'var(--color-neutral-500)' }} />
         </button>
         {roleMenu.open && (demo ? (
           <div className="vg-menu elev-md" style={{ left: 0, right: 0, bottom: 'calc(100% + 4px)' }} {...roleMenu.menuProps} aria-label={t('View as')} aria-labelledby={undefined}>
@@ -127,7 +133,7 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
         ))}
       </div>
       {demo && (
-        <p style={{ display: 'flex', alignItems: 'flex-start', gap: 6, margin: 0, padding: '0 8px', fontSize: 11, color: 'var(--vg-text-muted)' }}>
+        <p className="vg-demo-note" style={{ display: 'flex', alignItems: 'flex-start', gap: 6, margin: 0, padding: '0 8px', fontSize: 11, color: 'var(--vg-text-muted)' }}>
           <Icon name="ph-flask" size={12} style={{ marginTop: 2 }} />
           <span>{t('Demonstration mode · role selector')}<span className="vg-sr-only">{t(' (in production, the role comes from Microsoft Entra ID)')}</span></span>
         </p>
@@ -144,10 +150,11 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
           <BaseNav tool="vigie" paths={base.paths} counts={base.counts} hidden={base.hidden} />
           {/* Sélecteur propre à Vigie : le site choisi (COQUE.md § 2, « sélecteurs propres à un outil »). */}
           <div {...siteMenu.rootProps} aria-busy={pending || undefined} style={{ position: 'relative' }}>
-            <button type="button" className="vg-site-btn" aria-label={fill(t('Site: {site}'), { site: site.label })} disabled={pending} {...siteMenu.buttonProps}>
+            <button type="button" className="vg-site-btn" aria-label={fill(t('Site: {site}'), { site: site.label })}
+              title={tip(fill(t('Site: {site}'), { site: site.label }))} disabled={pending} {...siteMenu.buttonProps}>
               <Icon name="ph-factory" size={15} style={{ color: 'var(--color-neutral-500)' }} />
-              <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{site.label}</span>
-              <Icon name="ph-caret-down" size={12} style={{ color: 'var(--color-neutral-500)' }} />
+              <span className="vg-site-label" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{site.label}</span>
+              <Icon name="ph-caret-down" size={12} className="vg-site-caret" style={{ color: 'var(--color-neutral-500)' }} />
             </button>
             {siteMenu.open && (
               <div className="vg-menu elev-md" style={{ left: 0, right: 0, top: 'calc(100% + 4px)' }} {...siteMenu.menuProps}>
@@ -184,8 +191,8 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
                     {open && sec.items.map((it) => {
                       const on = isActive(pathname, it.href);
                       return (
-                        <Link key={it.key} href={it.href} className="coque-entry is-item" aria-current={on ? 'page' : undefined} onClick={() => closeNav()}>
-                          <Icon name={it.icon} size={16} />
+                        <Link key={it.key} href={it.href} className="coque-entry is-item" aria-current={on ? 'page' : undefined} title={tip(it.label)} onClick={() => closeNav()}>
+                          <Icon name={it.icon} size={16} className="coque-entry-icon" />
                           <span className="coque-entry-label">{it.label}</span>
                           {!!it.badge && <span className="coque-badge"><span aria-hidden>{it.badge}</span><span className="vg-sr-only">{fill(t(' ({n} to handle)'), { n: it.badge })}</span></span>}
                         </Link>

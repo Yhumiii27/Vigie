@@ -61,9 +61,6 @@ button { font: inherit; }
 .vg-app { font-size: var(--text-ui); line-height: 1.45; }
 /* Lien d'évitement de la coque commune hors du conteneur .vg-app : même corps. */
 .coque-skip { font-size: var(--text-ui); }
-/* Calendrier de « Mes tâches » (VG-N09) : chaque tâche est une cible d'au moins 24 px de haut (WCAG 2.5.8, axe target-size),
-   les éléments d'une même journée sinon trop serrés ; écart à proposer dans Norma (coque.css). */
-.coque-cal-item { min-height: 24px; }
 /* Pages chargées : le contenu suit la colonne de la coque (marges et écart de .coque-main). */
 .vg-page { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 /* En-tête chargé (squelette, pages d'erreur) : même place que l'en-tête de page commun. */
@@ -86,6 +83,22 @@ button { font: inherit; }
   color: var(--color-text); font-size: 12.5px; cursor: pointer; text-align: left;
 }
 .vg-site-btn:hover { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
+/* Barre réduite en rail d'icônes (Norma 3.3, COQUE.md § 2 ter, > 1024 px) : le site choisi devient l'icône de l'usine
+   (nom lu par aria-label, montré en infobulle), la mention du mode démonstration disparaît jusqu'au déploiement. */
+@media (min-width: 1025px) {
+  .coque-side .vg-site-btn { background: var(--glass-low); border-color: var(--glass-edge); border-radius: var(--radius-lg); }
+  .coque-side.is-narrow .vg-site-btn { justify-content: center; padding: 7px 0; }
+  /* !important : ces éléments portent un `display` en style en ligne. */
+  .coque-side.is-narrow .vg-site-label,
+  .coque-side.is-narrow .vg-site-caret,
+  .coque-side.is-narrow .vg-demo-note { display: none !important; }
+  /* Titre de section réduit à un filet dans le rail : il reste un bouton (repli de la section), donc une cible d'au moins
+     24 px de haut (WCAG 2.5.8, axe target-size) ; écart à reporter dans Norma (coque.css § 2 ter). */
+  .coque-side.is-narrow .coque-sec-head { min-height: 24px; }
+  /* Menu du site ou du compte ouvert depuis le rail : il déborde de la barre réduite au lieu d'y être rogné. */
+  .coque-side:has(.vg-menu) { overflow: visible; }
+  .coque-side.is-narrow .vg-menu { right: auto !important; min-width: 220px; }
+}
 .vg-menu { position: absolute; z-index: 30; background: var(--color-surface); border-radius: var(--radius-md); padding: 4px; display: grid; gap: 2px; }
 .vg-menu-item { padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; color: var(--color-text); background: none; border: 0; text-align: left; width: 100%; }
 .vg-menu-item:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }

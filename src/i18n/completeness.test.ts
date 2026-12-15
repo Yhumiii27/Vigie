@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { NAV, SCREENS, type ScreenKey } from '@/lib/domain';
 import { NAV_SECTION_EN, SCREEN_LABEL_EN, SCREEN_TITLE_EN } from './nav';
 import { TACHES_FR } from '@norma/charte/ds/taches-fr';
+import { COQUE_FR } from '@norma/charte/ds/coque-fr';
 import { FR, SAME_IN_FRENCH, conflictingEntries, normaOverrides } from './fr';
 import { fill, frExact, langCookie, langOf, makeT } from './translate';
 
@@ -48,9 +49,9 @@ describe('traduction de l’interface (VG-N01)', () => {
     expect(conflictingEntries()).toEqual([]);
   });
 
-  it('les composants communs de Norma se lisent comme dans les autres outils (TACHES_FR)', () => {
+  it('les composants communs de Norma se lisent comme dans les autres outils (TACHES_FR, COQUE_FR)', () => {
     expect(normaOverrides()).toEqual([]);
-    for (const [en, fr] of Object.entries(TACHES_FR)) expect(frExact(en), en).toBe(fr);
+    for (const [en, fr] of Object.entries({ ...COQUE_FR, ...TACHES_FR })) expect(frExact(en), en).toBe(fr);
     const t = makeT('fr');
     expect([t('Open'), t('Open#plural'), t('All'), t('All#mplural'), t('Source'), t('Source#origin')]).toEqual(['Ouvrir', 'Ouverts', 'Toutes', 'Tous', 'Outil', 'Source']);
   });

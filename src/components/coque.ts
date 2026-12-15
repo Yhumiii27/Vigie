@@ -1,6 +1,8 @@
 // Coque commune de la suite (Norma 2.3, norma/charte/COQUE.md) : composants de norma/charte/ds repris ici pour que
 // l'application n'importe la copie de Norma qu'à un seul endroit (comme src/lib/theme.ts). Classes : norma/charte/coque.css.
 export { AppShell, MobileTopBar, useCoque } from '@norma/charte/ds/AppShell';
+// Comportement de la barre latérale (Norma 3.3, COQUE.md § 2 ter) : rail d'icônes, déploiement au survol, cookie atrium-nav.
+export { isNarrow, navPrefFromCookies, type NavPref } from '@norma/charte/ds/nav-mode';
 export { Sidebar, PageSearch, NavSections, NavSection, type PageHit } from '@norma/charte/ds/Sidebar';
 export { PageHeader as CoquePageHeader } from '@norma/charte/ds/PageHeader';
 export { PrefsStack } from '@norma/charte/ds/HeaderTools';
