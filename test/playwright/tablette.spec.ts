@@ -61,6 +61,15 @@ test.describe('bureau (1280 × 800) inchangé', () => {
     await asRole(context, baseURL!, 'Animateur QHSE', 'site_a');
     await page.goto('/actions?vue=kanban');
     expect(await columns(page)).toBe(6);
+    // Norma 3.3 (COQUE.md § 2 ter) : barre de verre réduite par défaut en rail d'icônes de 72 px.
+    expect(await page.locator('.coque-side').evaluate((el) => el.getBoundingClientRect().width)).toBe(72);
+  });
+
+  test('barre « toujours déployée » (cookie atrium-nav) : 232 px, six colonnes', async ({ page, context, baseURL }) => {
+    await asRole(context, baseURL!, 'Animateur QHSE', 'site_a');
+    await context.addCookies([{ name: 'atrium-nav', value: 'open.450', url: baseURL! }]);
+    await page.goto('/actions?vue=kanban');
+    expect(await columns(page)).toBe(6);
     expect(await page.locator('.coque-side').evaluate((el) => el.getBoundingClientRect().width)).toBe(232);
   });
 });

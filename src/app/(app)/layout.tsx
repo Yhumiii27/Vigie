@@ -15,6 +15,7 @@ import { cookies } from 'next/headers';
 import { getI18n } from '@/i18n/server';
 import { themeFromCookies } from '@/lib/theme';
 import { NAV_COOKIE, navClosedOf } from '@/lib/nav-state';
+import { navPrefFromCookies } from '@/components/coque';
 import { NAV_SECTION_EN, SCREEN_LABEL_EN } from '@/i18n/nav';
 
 // Manifeste du signalement installable (EVT-20) lié aux seules pages /signaler : l'application ne s'installe pas d'ici.
@@ -42,6 +43,8 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
   const jar = await cookies();
   const theme = themeFromCookies((n) => jar.get(n)?.value);
   const closed = navClosedOf(jar.get(NAV_COOKIE)?.value);
+  // Comportement de la barre latérale (Norma 3.3) : cookie commun atrium-nav, lu comme le thème.
+  const navPref = navPrefFromCookies((n) => jar.get(n)?.value);
   const tr = (en: string | undefined, fr: string) => (en ? t(en) : fr);
   // Tronc commun des menus (Norma 2.4, COQUE.md § 2 bis) : Accueil (tableau de bord), Mes tâches (route de l'ancien « À
   // faire »), Mes approbations, puis Événements et Plan d'actions ; ces écrans quittent les sections par thème.
@@ -65,9 +68,9 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
     items: sec.items.filter((k) => canSee(role, k) && !covered.has(k)).map((k) => ({ key: k, href: SCREENS[k].path, label: tr(SCREEN_LABEL_EN[k], SCREENS[k].label), icon: SCREENS[k].icon, badge: counters.badges[k] })),
   })).filter((s) => s.items.length);
 
-  // Coque commune (Norma 2.1) : barre latérale, et jusqu'à 1024 px barre supérieure et tiroir de navigation (UX-01).
+  // Coque commune (Norma 3.3) : barre latérale en verre (rail d'icônes au-delà de 1024 px), et jusqu'à 1024 px barre supérieure et tiroir de navigation (UX-01).
   return (
-    <AppShell sidebar={{ nav, site, sites: siteOptions, user: { name: user.name, initials: initials(user.name) }, role, demo, roles: demo ? ROLE_KEYS : [], siteAdmin, closed, base }} lang={lang} theme={theme}>
+    <AppShell sidebar={{ nav, site, sites: siteOptions, user: { name: user.name, initials: initials(user.name) }, role, demo, roles: demo ? ROLE_KEYS : [], siteAdmin, closed, base }} lang={lang} theme={theme} nav={navPref}>
       {children}
     </AppShell>
   );

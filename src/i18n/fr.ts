@@ -26,6 +26,7 @@ import { LABELS_FR, LABELS_SAME } from './labels';
 // Français des composants communs « Mes tâches », « Mes approbations » et du tronc commun des menus (Norma 2.4, à reporter
 // par chaque outil ; COQUE.md § 2 bis) : repris tel quel de la copie de Norma.
 import { TACHES_FR } from '@norma/charte/ds/taches-fr';
+import { COQUE_FR } from '@norma/charte/ds/coque-fr';
 
 /** Dictionnaires des écrans repris, dans l'ordre de la reprise (une chaîne commune à deux écrans va dans COMMON_FR). */
 export const SCREEN_DICTIONARIES: Record<string, Record<string, string>> = {
@@ -78,7 +79,6 @@ const SHELL_FR: Record<string, string> = {
   'Site selected: {site}.': 'Site sélectionné : {site}.',
   'Search Vigie': 'Rechercher dans Vigie',
   'Search…': 'Rechercher…',
-  'Go to a page…': 'Aller à une page…',
   '{n} pages found': '{n} pages trouvées',
   'Main navigation': 'Navigation principale',
   ' ({n} to handle)': ' ({n} à traiter)',
@@ -97,12 +97,8 @@ const SHELL_FR: Record<string, string> = {
   'Light display': 'Affichage clair',
   Language: 'Langue',
 
-  // Coque commune Norma 2.1 (norma/charte/ds : AppShell, Sidebar, HeaderActions ; COQUE.md, audit du 24/11/2026 § 2)
-  'Skip to main content': 'Aller au contenu',
-  Menu: 'Menu',
-  'Close menu': 'Fermer le menu',
-  'Main menu': 'Menu principal',
-  'No page matches': 'Aucune page ne correspond',
+  // Coque commune (norma/charte/ds : AppShell, Sidebar, HeaderActions ; COQUE.md) : la barre latérale et le tiroir sont
+  // traduits par COQUE_FR de Norma (Norma 3.3), ci-dessous ; ne restent ici que les chaînes de l'en-tête.
   Actions: 'Actions',
   'New report': 'Nouveau signalement',
   Close: 'Fermer',
@@ -116,21 +112,24 @@ const SHELL_FR: Record<string, string> = {
 const VIGIE_FR: Record<string, string> = Object.assign({}, SHELL_FR, ...Object.values(SCREEN_DICTIONARIES));
 
 /**
- * Entrées de Norma (TACHES_FR) : leur traduction l'emporte, pour que le tronc commun des menus, « Mes tâches » et « Mes
- * approbations » se lisent comme dans les autres outils (COQUE.md § 2 bis). Un écran de Vigie qui garde son propre mot
+ * Entrées de Norma (TACHES_FR, COQUE_FR) : leur traduction l'emporte, pour que la coque (barre latérale, tiroir, réglage
+ * du comportement de la barre, Norma 3.3), le tronc commun des menus, « Mes tâches » et « Mes approbations » se lisent
+ * comme dans les autres outils (COQUE.md § 2 bis et § 2 ter). Un écran de Vigie qui garde son propre mot
  * pour une même chaîne anglaise passe par un contexte (`'Open#plural'` « Ouverts », `'All#mplural'` « Tous »,
  * `'Source#origin'`, `'Today#button'`, `'All types#filter'`, `'Action plan#screen'`) ; `normaOverrides` (test) refuse
  * une clé de Norma traduite autrement par un dictionnaire de Vigie.
  */
-export const FR: Record<string, string> = { ...VIGIE_FR, ...TACHES_FR };
+const NORMA_FR: Record<string, string> = { ...COQUE_FR, ...TACHES_FR };
+
+export const FR: Record<string, string> = { ...VIGIE_FR, ...NORMA_FR };
 
 /** Clés de Norma traduites autrement par un dictionnaire de Vigie (completeness.test.ts exige une liste vide). */
 export function normaOverrides(): string[] {
-  return Object.entries(TACHES_FR).filter(([en, fr]) => en in VIGIE_FR && VIGIE_FR[en] !== fr).map(([en, fr]) => `${en} : ${VIGIE_FR[en]} ≠ ${fr}`);
+  return Object.entries(NORMA_FR).filter(([en, fr]) => en in VIGIE_FR && VIGIE_FR[en] !== fr).map(([en, fr]) => `${en} : ${VIGIE_FR[en]} ≠ ${fr}`);
 }
 
 /** Chaînes identiques en français et en anglais, relues (noms propres, sigles). */
-export const SAME_IN_FRENCH: readonly string[] = ['Menu', 'Actions', ...Object.keys(TACHES_FR).filter((en) => TACHES_FR[en] === en), ...COMMON_SAME, ...EVENTS_SAME, ...ACTIONS_SAME, ...RISKS_SAME, ...PREVENTION_SAME, ...SKILLS_SAME, ...WATCH_SAME, ...AUDITS_SAME, ...DOCUMENTS_SAME, ...ENVIRONMENT_SAME, ...ENGINEERING_SAME, ...PRINT_SAME, ...FIELD_SAME, ...SHARED_SAME, ...DEADLINES_SAME, ...HELP_SAME, ...COMPOSED_SAME, ...LABELS_SAME];
+export const SAME_IN_FRENCH: readonly string[] = ['Menu', 'Actions', ...Object.keys(NORMA_FR).filter((en) => NORMA_FR[en] === en), ...COMMON_SAME, ...EVENTS_SAME, ...ACTIONS_SAME, ...RISKS_SAME, ...PREVENTION_SAME, ...SKILLS_SAME, ...WATCH_SAME, ...AUDITS_SAME, ...DOCUMENTS_SAME, ...ENVIRONMENT_SAME, ...ENGINEERING_SAME, ...PRINT_SAME, ...FIELD_SAME, ...SHARED_SAME, ...DEADLINES_SAME, ...HELP_SAME, ...COMPOSED_SAME, ...LABELS_SAME];
 
 /** Chaînes définies dans deux dictionnaires avec des traductions différentes (completeness.test.ts les refuse). */
 export function conflictingEntries(): string[] {
