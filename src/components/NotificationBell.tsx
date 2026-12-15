@@ -101,7 +101,7 @@ export function NotificationBell({ items }: { items: Item[] }) {
             <button type="button" className="vg-text-btn" disabled={!unread || pending} aria-busy={pending || undefined} onClick={() => start(() => markAllRead('notifications'))}>
               {pending ? t('Saving…') : t('Mark all as read')}
             </button>
-            <Link href="/a-faire" className="vg-link" onClick={() => setOpen(false)}>{t('All deadlines →')}</Link>
+            <Link href="/a-faire?portee=outil" className="vg-link" onClick={() => setOpen(false)}>{t('All deadlines →')}</Link>
           </div>
         </div>
       )}

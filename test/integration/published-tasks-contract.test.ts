@@ -48,7 +48,8 @@ describe('pub_taches : requête de référence (contrat taches-v1)', () => {
     await (await getDb()).execute(sql.raw(`CREATE OR REPLACE TEMP VIEW taches_reference AS ${referenceQuery()}`));
     const cols = await rows(sql`select column_name, data_type from information_schema.columns where table_name = 'taches_reference' order by ordinal_position`);
     expect(cols.map((c) => [c.column_name, c.data_type])).toEqual(CONTRACT);
-    const [{ n }] = await rows(sql`select count(*)::int as n from information_schema.views where table_name = 'pub_taches'`);
+    const [{ n }] = await rows(sql`select count(*)::int as n from information_schema.views where table_name = 'pub_taches' and table_schema <> 'matrix'`);
+    // (matrix.pub_taches : substitut de démonstration de la réunion de Matrix, lue par « Mes tâches », src/db/foreign-substitutes.ts.)
     expect(n).toBe(0);
   });
 

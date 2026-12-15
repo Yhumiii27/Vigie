@@ -1,0 +1,34 @@
+{
+  "source": "Norma norma/contrats/taches-v1.md § 2 et § 4 (contrat commun « tâches et approbations » v1, Norma 2.4) ; réunion définie et appliquée par Matrix (TA-1), un lien de lecture par outil",
+  "readers": [
+    "keystone_app",
+    "codex_app",
+    "cursus_app",
+    "vigie_app",
+    "arche_app",
+    "crucible_app",
+    "clavis_app",
+    "modulus_app",
+    "vector_app",
+    "ingenium_app",
+    "matrix_app"
+  ],
+  "columns": [
+    [
+      "outil",
+      "text"
+    ],
+    [
+      "etat",
+      "text"
+    ],
+    [
+      "verifie_le",
+      "timestamp with time zone"
+    ],
+    [
+      "message",
+      "text"
+    ]
+  ]
+}

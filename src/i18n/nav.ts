@@ -12,7 +12,7 @@ export const NAV_SECTION_EN: Record<string, string> = {
 
 export const SCREEN_LABEL_EN: Partial<Record<ScreenKey, string>> = {
   dashboard: 'Dashboard',
-  todo: 'To do',
+  todo: 'My tasks',
   events: 'Reports and events',
   actions: 'Action plan#screen',
   prevention: 'Prevention plans and permits',
@@ -28,7 +28,7 @@ export const SCREEN_LABEL_EN: Partial<Record<ScreenKey, string>> = {
 /** Titres de page des écrans (SCREENS.title) en chaînes sources anglaises : PageHeader les traduit. */
 export const SCREEN_TITLE_EN: Partial<Record<ScreenKey, string>> = {
   dashboard: 'QHSE dashboard',
-  todo: 'To do',
+  todo: 'My tasks',
   events: 'Reports and events',
   actions: 'Single action plan',
   prevention: 'Prevention plans and permits',
@@ -41,4 +41,5 @@ export const SCREEN_TITLE_EN: Partial<Record<ScreenKey, string>> = {
   engineering: 'Engineering changes',
   contributions: 'My contributions to the management review',
   search: 'Search',
+  approvals: 'My approvals',
 };

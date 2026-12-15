@@ -58,7 +58,7 @@ export const clavisOid = (oid: string | null | undefined) => (oid && /^[0-9a-f]{
  * Le libellé anglais du type est donné par `labelEn` (LABEL_EN de src/i18n/labels.ts), nul s'il n'y en a pas.
  */
 export function publishedTaskRows(
-  people: readonly PersonTodo[],
+  people: readonly Pick<PersonTodo, 'personId' | 'items'>[],
   opts: { origin: string; oids: ReadonlyMap<string, string | null>; labelEn: (kind: string) => string | null },
 ): PublishedTaskRow[] {
   const origin = opts.origin.replace(/\/+$/, '');

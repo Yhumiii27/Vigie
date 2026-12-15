@@ -7,3 +7,7 @@ export { PrefsStack } from '@norma/charte/ds/HeaderTools';
 export { useHeaderMenu } from '@norma/charte/ds/HeaderActions';
 export { useIsClient } from '@norma/charte/ds/overlay';
 export { ToolLogo } from '@norma/charte/ds/ToolLogo';
+// Tronc commun des menus et « Mes tâches » / « Mes approbations » (Norma 2.4, COQUE.md § 2 bis).
+export { BaseNav } from '@norma/charte/ds/BaseNav';
+export { MyTasks } from '@norma/charte/ds/MyTasks';
+export { MyApprovals } from '@norma/charte/ds/MyApprovals';

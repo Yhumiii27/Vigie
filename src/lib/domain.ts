@@ -619,11 +619,13 @@ export const REVIEW_FOLLOW_UP = {
 
 export type ScreenKey =
   | 'dashboard' | 'todo' | 'events' | 'actions' | 'prevention' | 'risks' | 'skills'
-  | 'watch' | 'audits' | 'docs' | 'env' | 'engineering' | 'mobile' | 'contributions' | 'search';
+  | 'watch' | 'audits' | 'docs' | 'env' | 'engineering' | 'mobile' | 'contributions' | 'search' | 'approvals';
 
 export const SCREENS: Record<ScreenKey, { path: string; title: string; label: string; icon: string }> = {
   dashboard: { path: '/', title: 'Tableau de bord QHSE', label: 'Tableau de bord', icon: 'ph-gauge' },
-  todo: { path: '/a-faire', title: 'À faire', label: 'À faire', icon: 'ph-check-square-offset' },
+  // Tronc commun des menus (Norma 2.4, COQUE.md § 2 bis) : « Mes tâches » garde la route de l'ancien « À faire », dont la
+  // liste des échéances de Vigie devient la vue « Cet outil » (`?portee=outil`).
+  todo: { path: '/a-faire', title: 'Mes tâches', label: 'Mes tâches', icon: 'ph-check-square-offset' },
   events: { path: '/evenements', title: 'Signalements et événements', label: 'Signalements et événements', icon: 'ph-warning' },
   actions: { path: '/actions', title: "Plan d'actions unique", label: "Plan d'actions", icon: 'ph-list-checks' },
   prevention: { path: '/prevention', title: 'Plans de prévention et permis', label: 'Plans de prévention et permis', icon: 'ph-clipboard-text' },
@@ -638,6 +640,8 @@ export const SCREENS: Record<ScreenKey, { path: string; title: string; label: st
   mobile: { path: '/apercu-mobile', title: 'Signalement terrain', label: 'Aperçu mobile · signalement terrain', icon: 'ph-device-mobile' },
   // Hors navigation (AUD-04) : contributions, participations et décisions de la personne pour la revue de direction.
   contributions: { path: '/audits/contributions', title: 'Mes contributions à la revue de direction', label: 'Mes contributions', icon: 'ph-hand-arrow-up' },
+  // Tronc commun des menus (Norma 2.4) : décisions attendues de la personne dans toute la suite (matrix.pub_taches).
+  approvals: { path: '/mes-approbations', title: 'Mes approbations', label: 'Mes approbations', icon: 'ph-stamp' },
   // Hors navigation (TDB-18) : recherche globale, champ de la barre latérale ; chaque module filtré comme son écran.
   search: { path: '/recherche', title: 'Recherche', label: 'Recherche', icon: 'ph-magnifying-glass' },
 };
@@ -688,7 +692,7 @@ export const ALL_SITES = 'all';
 // que si son écran est ouvert au rôle, dans les éléments que cet écran montre (src/lib/data/search.ts).
 export const canSee = (role: Role, screen: ScreenKey) => {
   const allowed = ROLES[role].screens;
-  return screen === 'mobile' || screen === 'todo' || screen === 'contributions' || screen === 'search' || !allowed || allowed.includes(screen);
+  return screen === 'mobile' || screen === 'todo' || screen === 'approvals' || screen === 'contributions' || screen === 'search' || !allowed || allowed.includes(screen);
 };
 /** Écran correspondant à un lien interne (filtre des échéances selon les droits du rôle, badges) : le chemin le plus long l'emporte. */
 export function screenOfHref(href: string): ScreenKey {

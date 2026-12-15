@@ -62,6 +62,10 @@ describe('parseConfig', () => {
     expect(parseConfig({ ...clavis, VIGIE_ACCESS_FROM_CLAVIS: 'on', VIGIE_ACCESS_FROM_CLAVIS_SECONDS: '0' })).toMatchObject({ accessFromClavis: true, accessFromClavisSeconds: 0 });
     expect(parseConfig({ ...clavis, VIGIE_ACCESS_FROM_CLAVIS: 'off' }).accessFromClavis).toBe(false);
     expect(parseConfig({ ...clavis, ENTRA_TENANT_ID: 'T-1' }).entra?.tenantId).toBe('T-1');
+    // Tâches de toute la suite (Norma 2.4) : off hors démonstration, views sur demande, valeur inconnue refusée.
+    expect(c.suiteTasks).toBe('off');
+    expect(parseConfig({ ...clavis, VIGIE_SUITE_TASKS: 'views' }).suiteTasks).toBe('views');
+    expect(() => parseConfig({ ...clavis, VIGIE_SUITE_TASKS: 'on' })).toThrow(/VIGIE_SUITE_TASKS : valeur attendue : off, simulation, views/);
     expect(() => parseConfig({ ...clavis, VIGIE_ACCESS_FROM_CLAVIS: 'oui' })).toThrow(/VIGIE_ACCESS_FROM_CLAVIS : valeur attendue : on/);
     expect(() => parseConfig({ ...clavis, VIGIE_ACCESS_FROM_CLAVIS_SECONDS: '7200' })).toThrow(/VIGIE_ACCESS_FROM_CLAVIS_SECONDS : au plus 3600/);
     expect(() => parseConfig({ ...clavis, VIGIE_ACCESS_FROM_CLAVIS_SECONDS: '-1' })).toThrow(/VIGIE_ACCESS_FROM_CLAVIS_SECONDS/);
@@ -197,6 +201,7 @@ describe('parseConfig', () => {
   it('tâches planifiées et e-mails (PRD-12, ACT-33) : valeurs par défaut', () => {
     const demo = parseConfig({ VIGIE_DEMO: '1' });
     expect(demo).toMatchObject({ scheduler: true, mailTransport: 'fichier', mailFrom: 'Vigie <vigie@localhost>', reminderTime: { hour: 7, minute: 0 } });
+    expect(demo.suiteTasks).toBe('simulation');
     expect(demo.mailDir).toBe(path.resolve('.data/mails'));
     // Hors démonstration : aucun e-mail tant que le compte d'envoi n'est pas branché (ACT-34).
     expect(parseConfig({ VIGIE_PUBLIC_URL: 'https://vigie.exemple.fr' }).mailTransport).toBe('aucun');

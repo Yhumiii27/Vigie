@@ -21,6 +21,9 @@ export const SOURCES = {
   docTypes: { tool: 'Codex', label: 'Types de document', view: 'codex.pub_types_document', cache: false },
   // Connexion par Clavis (VIGIE_ACCESS_FROM_CLAVIS=on) : rôle et ouverture de Vigie, lus à la connexion et pendant la session.
   access: { tool: 'Clavis', label: 'Accès', view: 'clavis.pub_acces', cache: false },
+  // Tronc commun des menus (Norma 2.4, VIGIE_SUITE_TASKS=views) : « Mes tâches » et « Mes approbations » de toute la suite.
+  tasks: { tool: 'Matrix', label: 'Tâches et approbations de la suite', view: 'matrix.pub_taches', cache: false },
+  taskSources: { tool: 'Matrix', label: 'Sources des tâches de la suite', view: 'matrix.pub_taches_sources', cache: false },
 } as const;
 export type SourceKey = keyof typeof SOURCES;
 export const SOURCE_KEYS = Object.keys(SOURCES) as SourceKey[];

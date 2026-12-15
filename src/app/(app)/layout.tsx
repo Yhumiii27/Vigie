@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { AppShell } from '@/components/AppShell';
 import { Bootstrap } from '@/components/Bootstrap';
-import type { NavSection } from '@/components/Sidebar';
-import { NAV, ROLE_KEYS, SCREENS, canApprove, canSee, initials } from '@/lib/domain';
+import type { BaseNavModel, NavSection } from '@/components/Sidebar';
+import { NAV, ROLE_KEYS, SCREENS, canApprove, canSee, initials, type ScreenKey } from '@/lib/domain';
 import { loadCounters } from '@/lib/data/counters';
+import { loadBaseCounts } from '@/lib/data/my-tasks';
+import { TOOL_BASE } from '@/lib/suite-tasks';
 import { loadConnectors } from '@/lib/data/connectors';
 import { loadInboundOverview } from '@/lib/data/inbound';
 import { loadOutboundOverview } from '@/lib/data/engineering';
@@ -27,8 +29,9 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
     return <Bootstrap session={session} leadOptions={leadOptions} matrix={matrix} />;
   }
   // Gestion des sites (suivi d'un site de Matrix, responsable QHSE, « ne plus suivre », connecteurs) : animateur QHSE et direction.
-  const [counters, siteAdmin] = await Promise.all([
+  const [counters, baseCounts, siteAdmin] = await Promise.all([
     loadCounters(),
+    loadBaseCounts(),
     canApprove(role)
       ? Promise.all([loadSiteAdmin(), loadQhseLeadOptions(), loadMatrixSiteChoices(), loadConnectors(), loadInboundOverview(), loadOutboundOverview()])
         .then(([sites, leadOptions, matrix, connectors, inbound, outbound]) => ({ sites, leadOptions, matrix, connectors, inbound, outbound }))
@@ -40,15 +43,31 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
   const theme = themeFromCookies((n) => jar.get(n)?.value);
   const closed = navClosedOf(jar.get(NAV_COOKIE)?.value);
   const tr = (en: string | undefined, fr: string) => (en ? t(en) : fr);
+  // Tronc commun des menus (Norma 2.4, COQUE.md § 2 bis) : Accueil (tableau de bord), Mes tâches (route de l'ancien « À
+  // faire »), Mes approbations, puis Événements et Plan d'actions ; ces écrans quittent les sections par thème.
+  const baseScreens: Record<string, ScreenKey> = { home: 'dashboard', tasks: 'todo', approvals: 'approvals', events: 'events', actions: 'actions' };
+  const covered = new Set(Object.values(baseScreens));
+  const hidden = TOOL_BASE.vigie.extras.filter((e) => !canSee(role, baseScreens[e.id])).map((e) => e.id);
+  const base: BaseNavModel = {
+    paths: Object.fromEntries(Object.entries(baseScreens).map(([id, k]) => [id, SCREENS[k].path])),
+    counts: { tasks: baseCounts.tasks, approvals: baseCounts.approvals, events: counters.badges.events ?? 0, actions: counters.badges.actions ?? 0 },
+    hidden,
+    pages: [
+      { href: '/', label: t('Home') },
+      { href: SCREENS.todo.path, label: t('My tasks'), badge: baseCounts.tasks },
+      { href: SCREENS.approvals.path, label: t('My approvals'), badge: baseCounts.approvals },
+      ...TOOL_BASE.vigie.extras.filter((e) => !hidden.includes(e.id)).map((e) => ({ href: SCREENS[baseScreens[e.id]].path, label: t(e.label), badge: counters.badges[baseScreens[e.id]] })),
+    ],
+  };
   const nav: NavSection[] = NAV.map((sec) => ({
     key: sec.label,
     label: tr(NAV_SECTION_EN[sec.label], sec.label),
-    items: sec.items.filter((k) => canSee(role, k)).map((k) => ({ key: k, href: SCREENS[k].path, label: tr(SCREEN_LABEL_EN[k], SCREENS[k].label), icon: SCREENS[k].icon, badge: counters.badges[k] })),
+    items: sec.items.filter((k) => canSee(role, k) && !covered.has(k)).map((k) => ({ key: k, href: SCREENS[k].path, label: tr(SCREEN_LABEL_EN[k], SCREENS[k].label), icon: SCREENS[k].icon, badge: counters.badges[k] })),
   })).filter((s) => s.items.length);
 
   // Coque commune (Norma 2.1) : barre latérale, et jusqu'à 1024 px barre supérieure et tiroir de navigation (UX-01).
   return (
-    <AppShell sidebar={{ nav, site, sites: siteOptions, user: { name: user.name, initials: initials(user.name) }, role, demo, roles: demo ? ROLE_KEYS : [], siteAdmin, closed }} lang={lang} theme={theme}>
+    <AppShell sidebar={{ nav, site, sites: siteOptions, user: { name: user.name, initials: initials(user.name) }, role, demo, roles: demo ? ROLE_KEYS : [], siteAdmin, closed, base }} lang={lang} theme={theme}>
       {children}
     </AppShell>
   );

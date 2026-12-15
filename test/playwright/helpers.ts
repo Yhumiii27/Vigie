@@ -65,7 +65,7 @@ export async function axeViolations(page: Page): Promise<string[]> {
  * ouvrent (saisie, consultation seule, Salarié), plus les pages annexes (carte, import, registres, impressions).
  */
 export const AXE_SCREENS: { role: Role; site: string; url: string }[] = [
-  ...['/', '/a-faire', '/actions', '/actions?vue=kanban', '/actions?vue=statistiques', '/evenements', '/evenements?etat=tous', '/risques',
+  ...['/', '/a-faire', '/a-faire?vue=kanban', '/a-faire?vue=calendrier', '/a-faire?portee=outil', '/mes-approbations', '/actions', '/actions?vue=kanban', '/actions?vue=statistiques', '/evenements', '/evenements?etat=tous', '/risques',
     '/risques?vue=ensemble', '/risques?vue=urgences', '/risques?vue=etudes', '/risques?vue=etudes&etude=ES-002', '/veille', '/veille?onglet=controles', '/veille?onglet=registre', '/documents',
     // Lot 4 de M-02 : fiche d'un document lu dans Codex (révisions, circuit en cours).
     '/documents?doc=PRO-HSE-0001',

@@ -257,5 +257,8 @@ export function demoForeignRows({ demo = true }: { demo?: boolean } = {}): Recor
     docTypes: demoCodexDocTypes(),
     // Connexion par Clavis : vue vide (la démonstration se connecte par le sélecteur de rôle ; les essais y ajoutent leurs lignes).
     access: [],
+    // Tronc commun des menus (Norma 2.4) : réunion vide (la démonstration lit la simulation, VIGIE_SUITE_TASKS=simulation).
+    tasks: [],
+    taskSources: [],
   };
 }
