@@ -56,15 +56,15 @@ test('français par défaut, anglais par le sélecteur FR / EN, gardé au rechar
   const header = page.locator('.coque-header');
   const langs = header.getByRole('group', { name: 'Langue' });
   await expect(langs.getByRole('button', { name: 'FR' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Tableau de bord' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Menu commun' }).getByRole('link', { name: /^Accueil/ })).toBeVisible();
 
   await langs.getByRole('button', { name: 'EN' }).click();
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Common menu' }).getByRole('link', { name: /^Home/ })).toBeVisible();
   await expect(html).toHaveAttribute('lang', 'en');
   expect((await context.cookies()).find((c) => c.name === 'vigie-lang')?.value).toBe('en');
   await page.reload();
   await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Action plan' })).toHaveAttribute('href', '/actions');
+  await expect(page.getByRole('navigation', { name: 'Common menu' }).getByRole('link', { name: /^Action plan/ })).toHaveAttribute('href', '/actions');
 
   await page.locator('.coque-header').getByRole('group', { name: 'Language' }).getByRole('button', { name: 'FR' }).click();
   await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
