@@ -33,6 +33,10 @@ export const ENTRA_ROLE_VARS: Record<Role, { env: string; fallback: string }> = 
   Salarié: { env: 'ENTRA_ROLE_SALARIE', fallback: 'Vigie.Salarie' },
 };
 
+/** Modes de lecture des tâches de toute la suite (VIGIE_SUITE_TASKS). */
+export const SUITE_TASKS_MODES = ['off', 'simulation', 'views'] as const;
+export type SuiteTasksMode = (typeof SUITE_TASKS_MODES)[number];
+
 export type VigieConfig = {
   /** Mode démonstration (VIGIE_DEMO=1) : sélecteur de rôle, jeu de démonstration, VIGIE_TODAY, /apercu-mobile. */
   demo: boolean;
@@ -85,6 +89,12 @@ export type VigieConfig = {
   accessFromClavis: boolean;
   /** Durée (secondes, VIGIE_ACCESS_FROM_CLAVIS_SECONDS, 60 par défaut) pendant laquelle une lecture de clavis.pub_acces sert. */
   accessFromClavisSeconds: number;
+  /**
+   * Tâches et approbations de toute la suite (VIGIE_SUITE_TASKS, Norma 2.4, contrat taches-v1 § 4) : `views` = lecture de
+   * matrix.pub_taches et matrix.pub_taches_sources (lien de lecture accordé par Matrix) ; `simulation` = lignes fictives des
+   * autres outils (démonstration) ; `off` = les seules tâches de Vigie. Défaut : simulation en démonstration, off sinon.
+   */
+  suiteTasks: SuiteTasksMode;
   /** Valeur du rôle applicatif Entra par rôle Vigie. */
   entraRoles: Record<Role, string>;
   /** Sites accordés par groupe Entra (VIGIE_SITE_GROUPS=groupObjectId:siteId,…). */
@@ -331,6 +341,8 @@ export function parseConfig(env: Env): VigieConfig {
     .transform((v) => v === 'on')) ?? false;
   const accessFromClavisSeconds = read('VIGIE_ACCESS_FROM_CLAVIS_SECONDS', z.string().regex(/^\d+$/, { error: 'nombre entier de secondes attendu (60 par défaut)' })
     .transform(Number).refine((n) => n <= 3600, { error: 'au plus 3600 secondes' })) ?? 60;
+  const suiteTasks = read('VIGIE_SUITE_TASKS', z.enum(SUITE_TASKS_MODES, { error: `valeur attendue : ${SUITE_TASKS_MODES.join(', ')}` }))
+    ?? (demo ? 'simulation' : 'off');
   const entraRoles = Object.fromEntries(
     (Object.entries(ENTRA_ROLE_VARS) as [Role, { env: string; fallback: string }][]).map(([role, v]) => [role, blank(env[v.env]) ?? v.fallback]),
   ) as Record<Role, string>;
@@ -408,7 +420,7 @@ export function parseConfig(env: Env): VigieConfig {
   if (problems.length) throw new ConfigError(problems);
   return {
     demo, today, ...storage, log, clamav, aiLimits, aiScan,
-    publicUrl, codexUrl, codexWebhook, allowedHosts, sessionSecret, reportSecret, entra, accessFromClavis, accessFromClavisSeconds, entraRoles, siteGroups, cseGroup, emailDomains, trustedProxies, aiImport, anthropicEnv,
+    publicUrl, codexUrl, codexWebhook, allowedHosts, sessionSecret, reportSecret, entra, accessFromClavis, accessFromClavisSeconds, suiteTasks, entraRoles, siteGroups, cseGroup, emailDomains, trustedProxies, aiImport, anthropicEnv,
     scheduler, mailTransport, mailDir, mailFrom: mailFromValue, reminderTime, matrix,
   };
 }

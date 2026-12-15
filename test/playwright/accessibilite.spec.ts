@@ -21,7 +21,8 @@ test.describe('coque au clavier (UX-11)', () => {
     await page.keyboard.press('Enter');
     expect((await focused(page))?.id).toBe('main-content');
     await expect(page.getByRole('main')).toHaveAttribute('id', 'main-content');
-    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: /Tableau de bord/ })).toHaveAttribute('aria-current', 'page');
+    // Tronc commun (VG-N09, COQUE.md § 2 bis) : l'Accueil (tableau de bord) est l'entrée active du menu commun.
+    await expect(page.getByRole('navigation', { name: 'Menu commun' }).getByRole('link', { name: /^Accueil/ })).toHaveAttribute('aria-current', 'page');
   });
 
   test('menu du site : flèches, Échap rend le focus, choix annoncé', async ({ page, context, baseURL }) => {

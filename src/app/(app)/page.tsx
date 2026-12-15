@@ -123,7 +123,7 @@ export default async function DashboardPage() {
           <div className="card" style={{ gap: 8 }}>
             <CardHead title={fill(t('To handle within {n} days'), { n: TODO_HORIZON_DAYS })} aside={
               <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8 }}>
-                <Link href="/a-faire" className="vg-link">{t('See all →')}</Link>
+                <Link href="/a-faire?portee=outil" className="vg-link">{t('See all →')}</Link>
                 <Aside>{fill(d.todo.length > 1 ? t('{n} deadlines') : t('{n} deadline'), { n: d.todo.length })}</Aside>
               </span>
             } />
@@ -144,7 +144,7 @@ export default async function DashboardPage() {
                   </div>
                 </div>
               ))}
-              {d.todoMore > 0 && <Link href="/a-faire" className="vg-link" style={{ paddingLeft: 46 }}>{d.todoMore > 1 ? fill(t('See the {n} other deadlines →'), { n: d.todoMore }) : t('See the other deadline →')}</Link>}
+              {d.todoMore > 0 && <Link href="/a-faire?portee=outil" className="vg-link" style={{ paddingLeft: 46 }}>{d.todoMore > 1 ? fill(t('See the {n} other deadlines →'), { n: d.todoMore }) : t('See the other deadline →')}</Link>}
             </div>
           </div>
         </div>

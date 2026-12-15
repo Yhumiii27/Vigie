@@ -11,10 +11,17 @@ test('tiroir : Échap ferme d’abord le menu du site, puis le tiroir ; focus re
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   // Focus d'ouverture : premier élément du tiroir (« Fermer le menu »), puis la recherche de pages (VG-N07, en tête comme
-  // Keystone et Arche), puis le choix du site.
+  // Keystone et Arche), puis le menu commun (VG-N09 : Accueil, Mes tâches, Mes approbations, Événements, Plan d'actions),
+  // puis le choix du site.
   await expect(page.getByRole('button', { name: 'Fermer le menu' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('textbox', { name: 'Aller à une page…' })).toBeFocused();
+  const common = page.getByRole('navigation', { name: 'Menu commun' }).getByRole('link');
+  await expect(common).toHaveCount(5);
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('Tab');
+    await expect(common.nth(i)).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   const site = page.getByRole('button', { name: /^Site :/ });
   await expect(site).toBeFocused();

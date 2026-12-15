@@ -7,6 +7,7 @@ import { readArticles, readAssignments, readBomUsage, readFleet, readProjects, r
 import { readCursusPeople, readCursusTitles, readHeldTitles, readPlannedPresences } from '@/server/integrations/cursus/views';
 import { readMatrixSites } from '@/server/integrations/matrix/views';
 import { readClavisAccessRows } from '@/server/integrations/clavis/views';
+import { readSuiteTaskCount, readSuiteTaskSources } from '@/server/integrations/matrix/tasks';
 import { readDocumentRevisions, readDocumentTypes, readDocumentValidations, readRegisterDocuments } from '@/server/integrations/codex/views';
 import { QHSE_DEPARTMENTS } from '@/lib/rules/documents';
 import { cursusPersonSync, newCachedPerson, shouldCreate, type CachedPerson } from '@/lib/rules/people-sync';
@@ -251,6 +252,9 @@ export async function refreshSharedReferences(db: Db, opts: { only?: readonly So
     ['docTypes', () => checkDirect('docTypes', readDocumentTypes(db))],
     // Connexion par Clavis : droits lus à chaque requête (src/lib/auth/clavis-access.ts) ; ici, contrôle de la lecture seulement.
     ['access', () => checkDirect('access', readClavisAccessRows(db))],
+    // Tronc commun des menus (Norma 2.4) : tâches de toute la suite lues à l'affichage ; ici, contrôle de la lecture seulement.
+    ['tasks', () => readSuiteTaskCount(db).then((r) => (r.ok ? { ...empty('tasks'), read: r.rows[0]?.n ?? 0 } : failed('tasks', r)))],
+    ['taskSources', () => checkDirect('taskSources', readSuiteTaskSources(db))],
   ];
   const steps = opts.only ? all.filter(([k]) => opts.only!.includes(k)) : all;
   const results: SyncResult[] = [];

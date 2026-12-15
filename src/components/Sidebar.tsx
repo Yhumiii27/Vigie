@@ -8,7 +8,7 @@ import { LOGOUT_PATH, MY_SPACE_PATH } from '@/lib/auth/paths';
 import { SaveStatus, useActionRunner } from './feedback';
 import { menuItemProps, useMenu } from './Menu';
 import { SitesManager, type SiteAdmin } from './SitesManager';
-import { NavSection as CoqueNavSection, NavSections, PageSearch, Sidebar as CoqueSidebar, ToolLogo, useCoque, type PageHit } from './coque';
+import { BaseNav, NavSection as CoqueNavSection, NavSections, PageSearch, Sidebar as CoqueSidebar, ToolLogo, useCoque, type PageHit } from './coque';
 import { Icon } from './ui';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
@@ -17,6 +17,18 @@ import { navCookie } from '@/lib/nav-state';
 import { ServerMessage } from '@/components/ServerMessage';
 
 export type NavSection = { key: string; label: string; items: { key: string; href: string; label: string; icon: string; badge?: number }[] };
+
+/**
+ * Tronc commun des menus (Norma 2.4, COQUE.md § 2 bis) : routes gardées par Vigie, pastilles (tâches et approbations
+ * ouvertes de toute la suite, échéances des événements et du plan d'actions), entrées métier fermées au rôle, et entrées
+ * proposées par la recherche de pages (libellés déjà traduits).
+ */
+export type BaseNavModel = {
+  paths: Record<string, string>;
+  counts: Record<string, number>;
+  hidden: string[];
+  pages: { href: string; label: string; badge?: number }[];
+};
 
 /** Contenu de la barre latérale (fourni par la mise en page) ; l'état du tiroir (≤ 1024 px) vient de la coque commune. */
 export type SidebarProps = {
@@ -33,12 +45,14 @@ export type SidebarProps = {
   siteAdmin?: SiteAdmin | null;
   /** Sections repliées (cookie vigie-nav, relu par la mise en page : pas de saut au chargement). */
   closed?: string[];
+  /** Tronc commun des menus (premier bloc, juste sous la recherche de pages). */
+  base: BaseNavModel;
 };
 
 const isActive = (pathname: string, href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
 
 /** Barre latérale (Norma 2.1, COQUE.md § 2) : marque, recherche de pages ⌘K, site choisi, sections repliables, compte. */
-export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, closed = [] }: SidebarProps) {
+export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, closed = [], base }: SidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
   const { closeNav } = useCoque();
@@ -49,7 +63,10 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
     document.cookie = navCookie(next);
     return next;
   });
-  const pages = useMemo<PageHit[]>(() => nav.flatMap((sec) => sec.items.map((it) => ({ href: it.href, label: it.label, section: sec.label, badge: it.badge || undefined }))), [nav]);
+  const pages = useMemo<PageHit[]>(() => [
+    ...base.pages.map((it) => ({ href: it.href, label: it.label, section: t('Common menu'), badge: it.badge || undefined })),
+    ...nav.flatMap((sec) => sec.items.map((it) => ({ href: it.href, label: it.label, section: sec.label, badge: it.badge || undefined }))),
+  ], [nav, base.pages, t]);
   const siteMenu = useMenu();
   const roleMenu = useMenu();
   // Choix du site ou du rôle (UX-14) : attente affichée, refus ou échec annoncés, confirmation du site choisi.
@@ -123,6 +140,8 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
       <CoqueSidebar name="Vigie" logo={<ToolLogo code="vigie" />} footer={footer}>
         {/* VG-N07 (COQUE.md § 2) : aller à une page par son nom, juste sous la marque ; ⌘K / Ctrl+K, Entrée ouvre la première. */}
         <PageSearch pages={pages}>
+          {/* Tronc commun des menus (Norma 2.4) : Accueil, Mes tâches, Mes approbations, Événements, Plan d'actions. */}
+          <BaseNav tool="vigie" paths={base.paths} counts={base.counts} hidden={base.hidden} />
           {/* Sélecteur propre à Vigie : le site choisi (COQUE.md § 2, « sélecteurs propres à un outil »). */}
           <div {...siteMenu.rootProps} aria-busy={pending || undefined} style={{ position: 'relative' }}>
             <button type="button" className="vg-site-btn" aria-label={fill(t('Site: {site}'), { site: site.label })} disabled={pending} {...siteMenu.buttonProps}>

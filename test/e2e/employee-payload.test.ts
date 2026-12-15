@@ -100,7 +100,7 @@ describe.skipIf(!base)('Salarié : charge des pages (serveur construit)', () => 
 
     it('habilitations, À faire : sa ligne et ses échéances', async () => {
       // D01 : la vue « Personnel (Cursus) » demandée par le Salarié retombe sur sa ligne, sans fiche d'autrui.
-      for (const path of ['/habilitations', '/habilitations?salarie=mgirard&titre=habilitation.he', '/habilitations?vue=personnel', '/a-faire']) {
+      for (const path of ['/habilitations', '/habilitations?salarie=mgirard&titre=habilitation.he', '/habilitations?vue=personnel', '/a-faire', '/a-faire?portee=outil', '/mes-approbations']) {
         const { status, body } = await load(path, rsc);
         expect(status, path).toBe(200);
         OTHER_PEOPLE.forEach((name) => expect(body, `${path} ${name}`).not.toContain(name));

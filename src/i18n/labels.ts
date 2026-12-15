@@ -633,6 +633,8 @@ export const LABEL_EN: Record<string, string> = {
   'Circuits de validation': 'Approval workflows',
   'Types de document': 'Document types',
   Accès: 'Access',
+  'Tâches et approbations de la suite': 'Tasks and approvals of the suite',
+  'Sources des tâches de la suite': 'Sources of the suite’s tasks',
   'Actif dans Matrix': 'Active in Matrix',
   'Fermé dans Matrix': 'Closed in Matrix',
   'Absent de Matrix': 'Missing from Matrix',

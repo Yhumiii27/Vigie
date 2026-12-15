@@ -61,6 +61,9 @@ button { font: inherit; }
 .vg-app { font-size: var(--text-ui); line-height: 1.45; }
 /* Lien d'évitement de la coque commune hors du conteneur .vg-app : même corps. */
 .coque-skip { font-size: var(--text-ui); }
+/* Calendrier de « Mes tâches » (VG-N09) : chaque tâche est une cible d'au moins 24 px de haut (WCAG 2.5.8, axe target-size),
+   les éléments d'une même journée sinon trop serrés ; écart à proposer dans Norma (coque.css). */
+.coque-cal-item { min-height: 24px; }
 /* Pages chargées : le contenu suit la colonne de la coque (marges et écart de .coque-main). */
 .vg-page { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 /* En-tête chargé (squelette, pages d'erreur) : même place que l'en-tête de page commun. */

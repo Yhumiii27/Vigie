@@ -13,4 +13,11 @@ export const TODO_FR: Record<string, string> = {
   'No deadline.': 'Aucune échéance.',
   'Remove the filters': 'Retirer les filtres',
   'Mark all as read': 'Tout marquer comme lu',
+  // Mes tâches et Mes approbations (tronc commun des menus, Norma 2.4 ; le reste est dans TACHES_FR de Norma).
+  'Whole suite': 'Toute la suite',
+  'This tool': 'Cet outil',
+  'Open: {n}': 'Ouvertes : {n}',
+  'Vigie and the other tools of the suite': 'Vigie et les autres outils de la suite',
+  'Tasks of the other tools simulated (demonstration data set)': 'Tâches des autres outils simulées (jeu de démonstration)',
+  'Decisions expected from you in every tool of the suite; each one is taken in its own tool.': 'Décisions attendues de vous dans tous les outils de la suite ; chacune se prend dans son outil.',
 };

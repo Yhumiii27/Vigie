@@ -349,6 +349,45 @@ export const pubAcces = clavis.view('pub_acces', {
   majLe: timestamp('maj_le', { withTimezone: true }).notNull(),
 }).existing();
 
+/**
+ * matrix.pub_taches — contrat commun taches-v1 de Norma 2.4 (norma/contrats/taches-v1.md § 2 et § 4) : réunion des
+ * `<outil>.pub_taches`, une ligne par tâche ou approbation et par destinataire. Lecteur : chaque outil (lien `lecture`).
+ */
+export const pubTaches = matrix.view('pub_taches', {
+  outil: text('outil').notNull(),
+  tacheId: text('tache_id').notNull(),
+  nature: text('nature').notNull(),
+  type: text('type').notNull(),
+  typeLibelle: text('type_libelle').notNull(),
+  typeLibelleEn: text('type_libelle_en'),
+  objetRef: text('objet_ref'),
+  titre: text('titre').notNull(),
+  personneId: uuid('personne_id').notNull(),
+  pourLeCompteDe: uuid('pour_le_compte_de'),
+  etat: text('etat').notNull(),
+  resultat: text('resultat'),
+  echeance: date('echeance', { mode: 'string' }),
+  priorite: text('priorite').notNull(),
+  actions: text('actions').array().notNull(),
+  decisionADistance: boolean('decision_a_distance').notNull(),
+  sensible: boolean('sensible').notNull(),
+  projet: text('projet'),
+  site: text('site'),
+  filiale: text('filiale'),
+  lien: text('lien').notNull(),
+  version: text('version').notNull(),
+  creeLe: timestamp('cree_le', { withTimezone: true }),
+  majLe: timestamp('maj_le', { withTimezone: true }).notNull(),
+}).existing();
+
+/** matrix.pub_taches_sources — taches-v1 § 4 : état de la publication de chaque outil (bandeau « source indisponible »). */
+export const pubTachesSources = matrix.view('pub_taches_sources', {
+  outil: text('outil').notNull(),
+  etat: text('etat').notNull(),
+  verifieLe: timestamp('verifie_le', { withTimezone: true }),
+  message: text('message'),
+}).existing();
+
 /** Vue lue : schéma, nom, et colonnes du contrat dans l'ordre (nom, type SQL tel que information_schema le donne). */
 export type ForeignContract = { schema: string; view: string; columns: readonly (readonly [name: string, type: string])[] };
 
@@ -462,6 +501,21 @@ export const FOREIGN_CONTRACTS = {
     schema: 'clavis', view: 'pub_acces', columns: [
       ['personne_id', 'uuid'], ['application', 'text'], ['autorise', 'boolean'], ['niveau', 'text'], ['domaine', 'text'], ['role', 'text'],
       ['ouvert', 'boolean'], ['maj_le', 'timestamp with time zone'],
+    ],
+  },
+  // Tronc commun des menus (Norma 2.4) : tâches et approbations de toute la suite, et état de chaque publication réunie.
+  tasks: {
+    schema: 'matrix', view: 'pub_taches', columns: [
+      ['outil', 'text'], ['tache_id', 'text'], ['nature', 'text'], ['type', 'text'], ['type_libelle', 'text'], ['type_libelle_en', 'text'],
+      ['objet_ref', 'text'], ['titre', 'text'], ['personne_id', 'uuid'], ['pour_le_compte_de', 'uuid'], ['etat', 'text'], ['resultat', 'text'],
+      ['echeance', 'date'], ['priorite', 'text'], ['actions', 'text[]'], ['decision_a_distance', 'boolean'], ['sensible', 'boolean'],
+      ['projet', 'text'], ['site', 'text'], ['filiale', 'text'], ['lien', 'text'], ['version', 'text'], ['cree_le', 'timestamp with time zone'],
+      ['maj_le', 'timestamp with time zone'],
+    ],
+  },
+  taskSources: {
+    schema: 'matrix', view: 'pub_taches_sources', columns: [
+      ['outil', 'text'], ['etat', 'text'], ['verifie_le', 'timestamp with time zone'], ['message', 'text'],
     ],
   },
 } as const satisfies Record<string, ForeignContract>;
