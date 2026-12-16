@@ -647,9 +647,10 @@ export const SCREENS: Record<ScreenKey, { path: string; title: string; label: st
 };
 
 export const NAV: { label: string; items: ScreenKey[] }[] = [
-  { label: 'Pilotage', items: ['dashboard', 'todo'] },
-  { label: 'Terrain', items: ['events', 'actions', 'prevention'] },
-  { label: 'Prévention', items: ['risks', 'skills'] },
+  // Barre à un niveau (Norma 3.4, COQUE.md § 2 quater) : les écrans de « Pilotage » sont ceux du tronc commun (BaseNav), la
+  // section n'apparaît donc pas dans la barre (elle reste le fil d'Ariane de ces écrans) ; « Terrain » rejoint « Prévention ».
+  { label: 'Pilotage', items: ['dashboard', 'todo', 'events', 'actions'] },
+  { label: 'Prévention', items: ['prevention', 'risks', 'skills'] },
   { label: 'Système', items: ['watch', 'audits', 'docs', 'env', 'engineering'] },
 ];
 

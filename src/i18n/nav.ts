@@ -5,9 +5,10 @@ import type { ScreenKey } from '@/lib/domain';
 
 export const NAV_SECTION_EN: Record<string, string> = {
   Pilotage: 'Steering',
-  Terrain: 'Field',
   Prévention: 'Prevention',
   Système: 'System',
+  // Section « Mon espace » de la barre (Norma 3.4, src/lib/rail.ts).
+  'Mon espace': 'My space',
 };
 
 export const SCREEN_LABEL_EN: Partial<Record<ScreenKey, string>> = {
@@ -23,6 +24,13 @@ export const SCREEN_LABEL_EN: Partial<Record<ScreenKey, string>> = {
   docs: 'Controlled documents',
   env: 'Environment and waste',
   engineering: 'Engineering changes',
+  contributions: 'My contributions',
+};
+
+/** Entrées de la section « Mon espace » qui ne sont pas des écrans (ancres de l'espace salarié, src/lib/rail.ts). */
+export const RAIL_ITEM_EN: Record<string, string> = {
+  'my-actions': 'My actions',
+  'my-skills': 'My qualifications',
 };
 
 /** Titres de page des écrans (SCREENS.title) en chaînes sources anglaises : PageHeader les traduit. */

@@ -56,7 +56,7 @@ test.describe('coque au clavier (UX-11)', () => {
     await expect(page.getByRole('button', { name: `Site : ${label}` })).toBeVisible();
   });
 
-  test('menu du rôle (démonstration) : Fin puis Entrée change de rôle', async ({ page, context, baseURL }) => {
+  test('menu du rôle (démonstration) : Fin, ↑ puis Entrée change de rôle', async ({ page, context, baseURL }) => {
     await asRole(context, baseURL!, 'Animateur QHSE', 'site_a');
     await page.goto('/');
     const button = page.getByRole('button', { name: /^Changer de rôle/ });
@@ -64,7 +64,10 @@ test.describe('coque au clavier (UX-11)', () => {
     await page.keyboard.press('Enter');
     const menu = page.getByRole('menu', { name: 'Voir en tant que' });
     await expect(menu.getByRole('menuitemradio', { name: 'Animateur QHSE' })).toBeFocused();
+    // Norma 3.4 : l'aperçu mobile est la dernière ligne du menu de la personne, sous les rôles.
     await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitem', { name: /Aperçu mobile/ })).toBeFocused();
+    await page.keyboard.press('ArrowUp');
     await expect(menu.getByRole('menuitemradio', { name: 'Salarié' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: /^Changer de rôle \(démonstration\) : .*, Salarié$/ })).toBeVisible();

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { AppShell } from '@/components/AppShell';
 import { Bootstrap } from '@/components/Bootstrap';
 import type { BaseNavModel, NavSection } from '@/components/Sidebar';
-import { NAV, ROLE_KEYS, SCREENS, canApprove, canSee, initials, type ScreenKey } from '@/lib/domain';
+import { ROLE_KEYS, SCREENS, canApprove, initials } from '@/lib/domain';
+import { BASE_SCREENS, hiddenBaseEntries, railSectionsFor } from '@/lib/rail';
 import { loadCounters } from '@/lib/data/counters';
 import { loadBaseCounts } from '@/lib/data/my-tasks';
 import { TOOL_BASE } from '@/lib/suite-tasks';
@@ -14,9 +15,8 @@ import { getSession } from '@/lib/session';
 import { cookies } from 'next/headers';
 import { getI18n } from '@/i18n/server';
 import { themeFromCookies } from '@/lib/theme';
-import { NAV_COOKIE, navClosedOf } from '@/lib/nav-state';
 import { navPrefFromCookies } from '@/components/coque';
-import { NAV_SECTION_EN, SCREEN_LABEL_EN } from '@/i18n/nav';
+import { NAV_SECTION_EN, RAIL_ITEM_EN, SCREEN_LABEL_EN } from '@/i18n/nav';
 
 // Manifeste du signalement installable (EVT-20) lié aux seules pages /signaler : l'application ne s'installe pas d'ici.
 export const metadata: Metadata = { manifest: null };
@@ -42,35 +42,40 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
   const { t, lang } = await getI18n();
   const jar = await cookies();
   const theme = themeFromCookies((n) => jar.get(n)?.value);
-  const closed = navClosedOf(jar.get(NAV_COOKIE)?.value);
   // Comportement de la barre latérale (Norma 3.3) : cookie commun atrium-nav, lu comme le thème.
   const navPref = navPrefFromCookies((n) => jar.get(n)?.value);
   const tr = (en: string | undefined, fr: string) => (en ? t(en) : fr);
   // Tronc commun des menus (Norma 2.4, COQUE.md § 2 bis) : Accueil (tableau de bord), Mes tâches (route de l'ancien « À
   // faire »), Mes approbations, puis Événements et Plan d'actions ; ces écrans quittent les sections par thème.
-  const baseScreens: Record<string, ScreenKey> = { home: 'dashboard', tasks: 'todo', approvals: 'approvals', events: 'events', actions: 'actions' };
-  const covered = new Set(Object.values(baseScreens));
-  const hidden = TOOL_BASE.vigie.extras.filter((e) => !canSee(role, baseScreens[e.id])).map((e) => e.id);
+  const hidden: string[] = hiddenBaseEntries(role);
   const base: BaseNavModel = {
-    paths: Object.fromEntries(Object.entries(baseScreens).map(([id, k]) => [id, SCREENS[k].path])),
+    paths: Object.fromEntries(Object.entries(BASE_SCREENS).map(([id, k]) => [id, SCREENS[k].path])),
     counts: { tasks: baseCounts.tasks, approvals: baseCounts.approvals, events: counters.badges.events ?? 0, actions: counters.badges.actions ?? 0 },
     hidden,
     pages: [
       { href: '/', label: t('Home') },
       { href: SCREENS.todo.path, label: t('My tasks'), badge: baseCounts.tasks },
       { href: SCREENS.approvals.path, label: t('My approvals'), badge: baseCounts.approvals },
-      ...TOOL_BASE.vigie.extras.filter((e) => !hidden.includes(e.id)).map((e) => ({ href: SCREENS[baseScreens[e.id]].path, label: t(e.label), badge: counters.badges[baseScreens[e.id]] })),
+      ...TOOL_BASE.vigie.extras.filter((e) => !hidden.includes(e.id)).map((e) => {
+        const k = BASE_SCREENS[e.id as keyof typeof BASE_SCREENS];
+        return { href: SCREENS[k].path, label: t(e.label), badge: counters.badges[k] };
+      }),
     ],
   };
-  const nav: NavSection[] = NAV.map((sec) => ({
-    key: sec.label,
-    label: tr(NAV_SECTION_EN[sec.label], sec.label),
-    items: sec.items.filter((k) => canSee(role, k) && !covered.has(k)).map((k) => ({ key: k, href: SCREENS[k].path, label: tr(SCREEN_LABEL_EN[k], SCREENS[k].label), icon: SCREENS[k].icon, badge: counters.badges[k] })),
-  })).filter((s) => s.items.length);
+  // Barre à un niveau (Norma 3.4, COQUE.md § 2 quater) : une icône par section (src/lib/rail.ts), pages traduites.
+  const nav: NavSection[] = railSectionsFor(role).map((sec) => ({
+    key: sec.key,
+    label: tr(NAV_SECTION_EN[sec.key], sec.key),
+    items: sec.items.map((it) => ({
+      key: it.key, href: it.href, icon: it.icon,
+      label: tr(it.screen ? SCREEN_LABEL_EN[it.screen] : RAIL_ITEM_EN[it.key], it.label),
+      badge: it.screen ? counters.badges[it.screen] : undefined,
+    })),
+  }));
 
   // Coque commune (Norma 3.3) : barre latérale en verre (rail d'icônes au-delà de 1024 px), et jusqu'à 1024 px barre supérieure et tiroir de navigation (UX-01).
   return (
-    <AppShell sidebar={{ nav, site, sites: siteOptions, user: { name: user.name, initials: initials(user.name) }, role, demo, roles: demo ? ROLE_KEYS : [], siteAdmin, closed, base }} lang={lang} theme={theme} nav={navPref}>
+    <AppShell sidebar={{ nav, site, sites: siteOptions, user: { name: user.name, initials: initials(user.name) }, role, demo, roles: demo ? ROLE_KEYS : [], siteAdmin, base }} lang={lang} theme={theme} nav={navPref}>
       {children}
     </AppShell>
   );

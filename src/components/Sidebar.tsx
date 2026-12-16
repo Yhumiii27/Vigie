@@ -3,20 +3,24 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
+import { GearSix, Gauge, ShieldCheck, UserCircle, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { setRole, setSite } from '@/app/actions';
-import { LOGOUT_PATH, MY_SPACE_PATH } from '@/lib/auth/paths';
+import { LOGOUT_PATH } from '@/lib/auth/paths';
 import { SaveStatus, useActionRunner } from './feedback';
 import { menuItemProps, useMenu } from './Menu';
 import { SitesManager, type SiteAdmin } from './SitesManager';
-import { BaseNav, NavSection as CoqueNavSection, NavSections, PageSearch, Sidebar as CoqueSidebar, ToolLogo, isNarrow, useCoque, type PageHit } from './coque';
+import { BaseNav, PageSearch, RailSection, RailSections, Sidebar as CoqueSidebar, ToolLogo, isNarrow, useCoque, type PageHit } from './coque';
 import { Icon } from './ui';
 import { useI18n } from '@/i18n/client';
 import { fill } from '@/i18n/translate';
 import { labelT } from '@/i18n/labels';
-import { navCookie } from '@/lib/nav-state';
 import { ServerMessage } from '@/components/ServerMessage';
 
+/** Section de la barre à un niveau (Norma 3.4) : libellé traduit, pages (libellés traduits, icône de la police Phosphor). */
 export type NavSection = { key: string; label: string; items: { key: string; href: string; label: string; icon: string; badge?: number }[] };
+
+/** Icône d'une section dans le rail (COQUE.md § 2 quater : icône obligatoire), d'après sa clé (libellé de NAV). */
+const SECTION_ICONS: Record<string, PhosphorIcon> = { Pilotage: Gauge, Prévention: ShieldCheck, Système: GearSix, 'Mon espace': UserCircle };
 
 /**
  * Tronc commun des menus (Norma 2.4, COQUE.md § 2 bis) : routes gardées par Vigie, pastilles (tâches et approbations
@@ -37,37 +41,38 @@ export type SidebarProps = {
   sites: { id: string; label: string }[];
   user: { name: string; initials: string };
   role: string;
-  /** Mode démonstration : sélecteur de rôle et aperçu mobile ; sinon, le rôle vient d'Entra ID (déconnexion). */
+  /** Mode démonstration : sélecteur de rôle et aperçu mobile (menu de la personne) ; sinon, le rôle vient d'Entra ID (déconnexion). */
   demo: boolean;
   /** Rôles du sélecteur de démonstration (vide hors démonstration). */
   roles: string[];
   /** Sites (archivés compris) et responsables proposés pour « Gérer les sites… » ; null si le rôle ne peut pas les administrer. */
   siteAdmin?: SiteAdmin | null;
-  /** Sections repliées (cookie vigie-nav, relu par la mise en page : pas de saut au chargement). */
-  closed?: string[];
   /** Tronc commun des menus (premier bloc, juste sous la recherche de pages). */
   base: BaseNavModel;
 };
 
-const isActive = (pathname: string, href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
+const pathOf = (href: string) => href.split(/[?#]/)[0];
+const matches = (pathname: string, href: string) => {
+  const h = pathOf(href);
+  return h === '/' ? pathname === '/' : pathname === h || pathname.startsWith(`${h}/`);
+};
+/** Page courante parmi les pages des sections : chemin le plus long qui préfixe l'adresse (`/audits/contributions` avant `/audits`). */
+const currentHref = (pathname: string, hrefs: string[]) =>
+  hrefs.filter((h) => matches(pathname, h)).sort((a, b) => pathOf(b).length - pathOf(a).length)[0];
 
 /**
- * Barre latérale (Norma 3.3, COQUE.md § 2 et § 2 ter) : marque et réglage du comportement (épingle), recherche de pages ⌘K,
- * site choisi, sections repliables, compte ; au-delà de 1024 px panneau de verre, réduit en rail d'icônes par défaut.
+ * Barre latérale (Norma 3.4, COQUE.md § 2, § 2 ter et § 2 quater) : marque et réglage du comportement (épingle), recherche
+ * de pages ⌘K, tronc commun, site choisi, une icône par section (volet à côté du rail, accordéon dans la barre déployée),
+ * la personne seule au pied (aperçu mobile de démonstration dans son menu) ; au-delà de 1024 px panneau de verre fixe.
  */
-export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, closed = [], base }: SidebarProps) {
+export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, base }: SidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
   const { closeNav, navPref, peek } = useCoque();
   // Barre réduite en rail (Norma 3.3) : le libellé d'une entrée n'est lu que par les aides techniques, l'infobulle le montre.
   const tip = (label: string) => (isNarrow(navPref, peek) ? label : undefined);
   const [manageSites, setManageSites] = useState(false);
-  const [folded, setFolded] = useState<string[]>(closed);
-  const toggle = (key: string) => setFolded((cur) => {
-    const next = cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key];
-    document.cookie = navCookie(next);
-    return next;
-  });
+  const here = currentHref(pathname, nav.flatMap((sec) => sec.items.map((it) => it.href)));
   const pages = useMemo<PageHit[]>(() => [
     ...base.pages.map((it) => ({ href: it.href, label: it.label, section: t('Common menu'), badge: it.badge || undefined })),
     ...nav.flatMap((sec) => sec.items.map((it) => ({ href: it.href, label: it.label, section: sec.label, badge: it.badge || undefined }))),
@@ -89,20 +94,10 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
     run(() => setRole(r));
   };
 
+  // Pied = la personne seule (Norma 3.4, COQUE.md § 2 quater) : l'aperçu mobile et la mention du mode démonstration sont
+  // dans son menu ; « Mon espace » est une section de la barre.
   const footer = (
     <>
-      {/* EVT-22 : espace salarié mobile, sur téléphone (tiroir de navigation) seulement. */}
-      <Link href={MY_SPACE_PATH} className="coque-entry vg-narrow-only" onClick={() => closeNav()}>
-        <Icon name="ph-user-circle" size={16} className="coque-entry-icon" />
-        <span className="coque-entry-label">{t('My space · actions, qualifications')}</span>
-      </Link>
-      {demo && (
-        <Link href="/apercu-mobile" className="coque-entry" onClick={() => closeNav()} aria-current={isActive(pathname, '/apercu-mobile') ? 'page' : undefined}
-          title={tip(t('Mobile preview · field report'))}>
-          <Icon name="ph-device-mobile" size={16} className="coque-entry-icon" />
-          <span className="coque-entry-label">{t('Mobile preview · field report')}</span>
-        </Link>
-      )}
       <div {...roleMenu.rootProps} style={{ position: 'relative' }}>
         <button type="button" className="coque-user" disabled={pending} {...roleMenu.buttonProps}>
           <span className="vg-sr-only">{demo ? t('Change role (demonstration): ') : t('Microsoft account: ')}</span>
@@ -122,6 +117,15 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
                 {labelT(t)(r)}
               </button>
             ))}
+            <div role="separator" style={{ height: 1, background: 'var(--color-divider)', margin: '4px 0' }} />
+            <Link href="/apercu-mobile" className="vg-menu-item" style={{ display: 'flex', alignItems: 'center', gap: 7 }} {...menuItemProps()}
+              aria-current={matches(pathname, '/apercu-mobile') ? 'page' : undefined} onClick={() => { roleMenu.close(false); closeNav(); }}>
+              <Icon name="ph-device-mobile" style={{ color: 'var(--color-neutral-500)' }} />{t('Mobile preview · field report')}
+            </Link>
+            <p className="vg-demo-note" aria-hidden style={{ display: 'flex', alignItems: 'flex-start', gap: 6, margin: 0, padding: '4px 8px 2px', fontSize: 11, color: 'var(--vg-text-muted)' }}>
+              <Icon name="ph-flask" size={12} style={{ marginTop: 2 }} />
+              <span>{t('Demonstration mode · role selector')}</span>
+            </p>
           </div>
         ) : (
           <div className="vg-menu elev-md" style={{ left: 0, right: 0, bottom: 'calc(100% + 4px)' }} {...roleMenu.menuProps}>
@@ -132,12 +136,6 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
           </div>
         ))}
       </div>
-      {demo && (
-        <p className="vg-demo-note" style={{ display: 'flex', alignItems: 'flex-start', gap: 6, margin: 0, padding: '0 8px', fontSize: 11, color: 'var(--vg-text-muted)' }}>
-          <Icon name="ph-flask" size={12} style={{ marginTop: 2 }} />
-          <span>{t('Demonstration mode · role selector')}<span className="vg-sr-only">{t(' (in production, the role comes from Microsoft Entra ID)')}</span></span>
-        </p>
-      )}
     </>
   );
 
@@ -179,30 +177,32 @@ export function Sidebar({ nav, site, sites, user, role, demo, roles, siteAdmin, 
             {error && !pending && <div role="alert" className="vg-form-error" style={{ marginTop: 6, fontSize: 12 }}><ServerMessage text={error} /></div>}
           </div>
 
-          <nav aria-label={t('Main navigation')}>
-            <NavSections>
-              {nav.map((sec) => {
-                const open = !folded.includes(sec.key);
-                const here = sec.items.some((it) => isActive(pathname, it.href));
-                const badge = sec.items.reduce((n, it) => n + (it.badge ?? 0), 0);
+          {/* Une icône par section (Norma 3.4) : volet à côté du rail, accordéon une section à la fois dans la barre déployée ; une
+              section d'une seule page devient une entrée. */}
+          <RailSections>
+            {nav.map((sec) => {
+              const badge = sec.items.reduce((n, it) => n + (it.badge ?? 0), 0);
+              const entries = sec.items.map((it) => {
+                const on = it.href === here;
                 return (
-                  <CoqueNavSection key={sec.key} label={sec.label} open={open} onToggle={() => toggle(sec.key)} bright={here}
-                    badge={!open && badge ? badge : undefined}>
-                    {open && sec.items.map((it) => {
-                      const on = isActive(pathname, it.href);
-                      return (
-                        <Link key={it.key} href={it.href} className="coque-entry is-item" aria-current={on ? 'page' : undefined} title={tip(it.label)} onClick={() => closeNav()}>
-                          <Icon name={it.icon} size={16} className="coque-entry-icon" />
-                          <span className="coque-entry-label">{it.label}</span>
-                          {!!it.badge && <span className="coque-badge"><span aria-hidden>{it.badge}</span><span className="vg-sr-only">{fill(t(' ({n} to handle)'), { n: it.badge })}</span></span>}
-                        </Link>
-                      );
-                    })}
-                  </CoqueNavSection>
+                  <Link key={it.key} href={it.href} className={`coque-entry${sec.items.length > 1 ? ' is-item' : ''}`} aria-current={on ? 'page' : undefined}
+                    title={sec.items.length > 1 ? undefined : tip(it.label)} onClick={() => closeNav()}>
+                    <Icon name={it.icon} size={16} className="coque-entry-icon" />
+                    <span className="coque-entry-label">{it.label}</span>
+                    {!!it.badge && <span className="coque-badge"><span aria-hidden>{it.badge}</span><span className="vg-sr-only">{fill(t(' ({n} to handle)'), { n: it.badge })}</span></span>}
+                  </Link>
                 );
-              })}
-            </NavSections>
-          </nav>
+              });
+              if (sec.items.length === 1) return entries;
+              return (
+                <RailSection key={sec.key} label={sec.label} icon={SECTION_ICONS[sec.key] ?? GearSix}
+                  active={sec.items.some((it) => it.href === here)}
+                  badge={badge ? <><span aria-hidden>{badge}</span><span className="vg-sr-only">{fill(t(' ({n} to handle)'), { n: badge })}</span></> : undefined}>
+                  {entries}
+                </RailSection>
+              );
+            })}
+          </RailSections>
         </PageSearch>
       </CoqueSidebar>
       {/* Hors de <aside> : une fenêtre ouverte depuis le tiroir fermé hériterait de sa visibilité masquée (téléphone). */}

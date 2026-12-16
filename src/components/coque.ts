@@ -3,7 +3,9 @@
 export { AppShell, MobileTopBar, useCoque } from '@norma/charte/ds/AppShell';
 // Comportement de la barre latérale (Norma 3.3, COQUE.md § 2 ter) : rail d'icônes, déploiement au survol, cookie atrium-nav.
 export { isNarrow, navPrefFromCookies, type NavPref } from '@norma/charte/ds/nav-mode';
-export { Sidebar, PageSearch, NavSections, NavSection, type PageHit } from '@norma/charte/ds/Sidebar';
+export { Sidebar, PageSearch, type PageHit } from '@norma/charte/ds/Sidebar';
+// Barre à un niveau (Norma 3.4, COQUE.md § 2 quater) : une icône par section, volet à côté du rail, accordéon déployée.
+export { RailSections, RailSection } from '@norma/charte/ds/RailNav';
 export { PageHeader as CoquePageHeader } from '@norma/charte/ds/PageHeader';
 export { PrefsStack } from '@norma/charte/ds/HeaderTools';
 export { useHeaderMenu } from '@norma/charte/ds/HeaderActions';

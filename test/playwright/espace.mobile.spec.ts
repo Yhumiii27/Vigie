@@ -25,11 +25,15 @@ test('Salarié : mon espace — actions, habilitations, signalements', async ({ 
   expect(errors).toEqual([]);
 });
 
-test('tiroir de navigation : entrée « Mon espace » sur téléphone', async ({ page, context, baseURL }) => {
+test('tiroir de navigation : section « Mon espace » sur téléphone', async ({ page, context, baseURL }) => {
   await asRole(context, baseURL!, 'Chef de service', 'site_a');
   await page.goto('/evenements');
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.getByRole('link', { name: /Mon espace/ }).click();
+  // Norma 3.4 : « Mon espace » est une section de la barre (accordéon dans le tiroir) : Mes actions, Mes habilitations, Mes
+  // contributions.
+  await page.getByRole('button', { name: 'Mon espace' }).click();
+  await page.getByRole('link', { name: 'Mes actions' }).click();
+  await expect(page).toHaveURL(/\/signaler\/mon-espace#mes-actions$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Mon espace' })).toBeVisible();
   await expect(page.getByText('[S. Benali]', { exact: false }).first()).toBeVisible();
 });
