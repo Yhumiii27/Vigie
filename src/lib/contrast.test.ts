@@ -77,6 +77,18 @@ describe('contrastes de l’interface (AA)', () => {
     expect(contrastRatio(n600, surface)).toBeGreaterThanOrEqual(AA_LARGE);
   });
 
+  // Norma 3.5 (règle 60/30/10) : texte sur le ton secondaire (barre latérale, bandeaux d'en-tête, en-têtes de tableau et
+  // du Kanban, où --vg-text-muted, -500 et -600 prennent -400) et sur l'accent plein (bouton principal, segment et puce
+  // choisis, pastilles, avatar, tuile principale du tableau de bord).
+  it.each([
+    ['texte / ton secondaire', '--color-text', '--color-secondary'],
+    ['neutral-300 / ton secondaire', '--color-neutral-300', '--color-secondary'],
+    ['neutral-400 / ton secondaire', '--color-neutral-400', '--color-secondary'],
+    ['on-accent / accent plein', '--color-on-accent', '--color-accent'],
+  ])('%s (sombre)', (_label, fg, back) => {
+    expect(contrastRatio(token(nocturne, fg), token(nocturne, back))).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+
   it('impression (fond blanc) : texte secondaire du dossier et des fiches en #444', () => {
     expect(contrastRatio('#444444', '#ffffff')).toBe(9.74);
   });
@@ -106,6 +118,10 @@ describe('contrastes du thème clair (AA)', () => {
     ['étiquette conforme', () => contrastRatio(token(lv, '--tone-ok-fg'), token(lv, '--tone-ok-bg'))],
     ['erreur de champ (danger-fg) / surface', () => contrastRatio(token(lv, '--tone-danger-fg'), lSurface)],
     ['texte / case « critique » de la matrice', () => contrastRatio(token(ln, '--color-text'), token(lv, '--vg-risk-3-bg'))],
+    ['texte / ton secondaire', () => contrastRatio(token(ln, '--color-text'), token(ln, '--color-secondary'))],
+    ['neutral-300 / ton secondaire', () => contrastRatio(token(ln, '--color-neutral-300'), token(ln, '--color-secondary'))],
+    ['neutral-400 / ton secondaire', () => contrastRatio(token(ln, '--color-neutral-400'), token(ln, '--color-secondary'))],
+    ['on-accent / accent plein', () => contrastRatio(token(ln, '--color-on-accent'), token(ln, '--color-accent'))],
   ])('%s', (_label, measure) => {
     expect(measure()).toBeGreaterThanOrEqual(AA_TEXT);
   });

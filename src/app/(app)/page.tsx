@@ -39,7 +39,7 @@ export default async function DashboardPage() {
       <div className="vg-page" style={{ gap: 14 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
           {custom && kpis.length === 0 && <div className="card"><span className="vg-muted" style={{ fontSize: 12 }}>{t('No card chosen: “Customize” to add some.')}</span></div>}
-          {kpis.map((k) => {
+          {kpis.map((k, i) => {
             const body = (
               <>
                 <div className="vg-eyebrow" style={{ color: 'var(--color-neutral-500)' }}>{k.label}</div>
@@ -57,18 +57,20 @@ export default async function DashboardPage() {
               </>
             );
             const style = { gap: 5, padding: '12px 14px' } as const;
+            // Norma 3.5 (règle 60/30/10) : filet d'accent sur chaque tuile, la première est la tuile principale (pleine).
+            const kpiClass = `card vg-kpi${i === 0 ? ' is-lead' : ''}`;
             // Carte cliquable avec un second lien (« > 30 j ») : lien principal étendu à la carte, sans liens imbriqués.
             if (k.href && k.subHref) {
               return (
-                <div key={k.label} className="card vg-kcard vg-kcard-split" style={style}>
+                <div key={k.label} className={`${kpiClass} vg-kcard vg-kcard-split`} style={style}>
                   <Link href={k.href} className="vg-kcard-main" aria-label={fill(t('{label}: {value}'), { label: k.label, value: k.value })} />
                   {body}
                 </div>
               );
             }
             return k.href
-              ? <Link key={k.label} href={k.href} className="card vg-kcard" style={style}>{body}</Link>
-              : <div key={k.label} className="card" style={style}>{body}</div>;
+              ? <Link key={k.label} href={k.href} className={`${kpiClass} vg-kcard`} style={style}>{body}</Link>
+              : <div key={k.label} className={kpiClass} style={style}>{body}</div>;
           })}
         </div>
 
