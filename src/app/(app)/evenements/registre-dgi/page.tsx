@@ -34,7 +34,7 @@ export default async function DgiRegisterPage({ searchParams }: PageProps<'/even
       <PageHeader title={t('Register of serious and imminent dangers')} sub={site ? `${site.label} · ${fill(t('{n} notices'), { n: register.notices.length })}` : t('One register per establishment')}
         actions={site && (
           <>
-            <a href={`${DGI_PRINT_PATH}?site=${encodeURIComponent(site.id)}`} target="_blank" rel="noreferrer" className="btn btn-ghost vg-btn-sm">
+            <a href={`${DGI_PRINT_PATH}?site=${encodeURIComponent(site.id)}`} target="_blank" rel="noreferrer" className="btn btn-secondary vg-btn-sm">
               <i className="ph ph-printer" aria-hidden />{t('Print the register')}
             </a>
             {register.rights.record && (
