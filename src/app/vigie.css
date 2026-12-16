@@ -81,6 +81,9 @@ button { font: inherit; }
 /* Bouton discret dans un bandeau d'en-tête : l'accent n'atteint pas 4,5:1 sur le ton secondaire, le texte prend la couleur
    du texte (relevé par axe-core sur le registre des dangers graves et imminents). */
 .coque-header .btn-ghost, .vg-header .btn-ghost { color: var(--color-text); }
+/* Norma 3.5.2 : étiquette à contour dans les bandes propres à Vigie, texte en --color-text (le contour garde l'accent). */
+.vg-header .tag-outline, .vg-kanban-head .tag-outline { color: var(--color-text); }
+.vg-header a:not(.btn) { color: var(--color-neutral-300); }
 .vg-header h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-strong); line-height: 1.2; letter-spacing: -0.01em; }
 /* En-tête chargé de nombreuses actions : une seconde ligne garde la paire langue / affichage à droite. */
 .coque-header { justify-content: flex-end; }
