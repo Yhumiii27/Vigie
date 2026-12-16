@@ -65,6 +65,19 @@ button { font: inherit; }
 .vg-page { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 /* En-tête chargé (squelette, pages d'erreur) : même place que l'en-tête de page commun. */
 .vg-header { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+/* Norma 3.5 (règle 60/30/10, COQUE.md § 1 bis) : l'en-tête chargé est le même bandeau que celui de la coque. */
+.vg-header {
+  padding: 14px 18px; border-radius: var(--radius-lg); background: var(--color-secondary);
+  border: 1px solid var(--color-secondary-line);
+}
+/* Zones sur le ton secondaire (barre latérale, volet, en-têtes, onglets d'un objet, barre supérieure, en-têtes de tableau
+   et de colonne du Kanban) : le texte tertiaire de Vigie y prend --color-neutral-400 (AA, mesuré par contrast.test.ts),
+   comme -500 et -600 dans coque.css. */
+.coque-side, .coque-flyout, .coque-header, .coque-objtabs-groups, .coque-topbar, .vg-header, .vg-kanban-head, .table th {
+  --vg-text-muted: var(--color-neutral-400);
+  --color-neutral-500: var(--color-neutral-400);
+  --color-neutral-600: var(--color-neutral-400);
+}
 .vg-header h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-strong); line-height: 1.2; letter-spacing: -0.01em; }
 /* En-tête chargé de nombreuses actions : une seconde ligne garde la paire langue / affichage à droite. */
 .coque-header { justify-content: flex-end; }
@@ -101,8 +114,9 @@ button { font: inherit; }
 .vg-menu-item.is-on { color: var(--color-accent); }
 
 .vg-eyebrow { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--vg-text-muted); }
-.vg-badge { font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 6px; background: var(--color-accent-800); color: var(--color-accent-100); }
-.vg-avatar { flex: none; border-radius: 50%; background: var(--color-accent-900); color: var(--color-accent-200); display: grid; place-items: center; font-weight: 500; }
+/* Norma 3.5 : pastilles et avatar en accent plein, texte --color-on-accent. */
+.vg-badge { font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 6px; background: var(--color-accent); color: var(--color-on-accent); }
+.vg-avatar { flex: none; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); display: grid; place-items: center; font-weight: 500; }
 
 /* ─── Petits éléments ───────────────────────────────────────────────────── */
 
@@ -132,11 +146,12 @@ button { font: inherit; }
   border: 1px solid var(--color-divider); color: var(--color-neutral-300); background: transparent; text-decoration: none;
 }
 .vg-chip:hover { color: var(--color-neutral-300); background: color-mix(in srgb, var(--color-text) 6%, transparent); }
-.vg-chip.is-on, .vg-chip.is-on:hover { border-color: var(--color-accent); color: var(--vg-accent-text); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+/* Norma 3.5 : puce choisie pleine (accent, texte --color-on-accent). */
+.vg-chip.is-on, .vg-chip.is-on:hover { border-color: var(--color-accent); color: var(--color-on-accent); background: var(--color-accent); }
 
 /* Contrôle segmenté en liens (même rendu que .seg-opt:has(input:checked)) */
 a.seg-opt { color: inherit; text-decoration: none; }
-.seg-opt.is-on, .seg-opt.is-on:hover { color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); background: none; }
+.seg-opt.is-on, .seg-opt.is-on:hover { color: var(--color-on-accent); box-shadow: inset 0 0 0 1px var(--color-accent); background: var(--color-accent); }
 .seg-opt:not(.is-on):hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
 
 /* Menus déroulants de filtre (details/summary) */
@@ -147,6 +162,13 @@ a.seg-opt { color: inherit; text-decoration: none; }
 .vg-dropdown .vg-menu-item { display: block; text-decoration: none; }
 
 /* Carte Kanban */
+/* Tuiles d'indicateurs du tableau de bord (Norma 3.5) : filet d'accent de 3 px en haut ; la tuile principale (une par page)
+   est pleine, tout son texte en --color-on-accent. */
+.vg-kpi { border-top: 3px solid var(--color-accent); }
+.vg-kpi.is-lead { background: var(--color-accent); color: var(--color-on-accent); }
+.vg-kpi.is-lead * { color: var(--color-on-accent) !important; }
+/* Tête de colonne du Kanban sur le ton secondaire (comme .coque-kanban-head). */
+.vg-kanban-head { border-radius: var(--radius-md); background: var(--color-secondary); padding: 6px 10px !important; }
 .vg-kcard { cursor: pointer; min-width: 0; color: inherit; text-decoration: none; }
 .vg-kcard:hover { color: inherit; box-shadow: 0 0 0 1px var(--color-neutral-600); }
 
@@ -162,7 +184,7 @@ a.seg-opt { color: inherit; text-decoration: none; }
 .vg-choice.is-on { border-color: var(--color-accent); }
 .vg-choice.is-on > i { color: var(--color-accent); }
 .vg-pill { min-height: 44px; border-radius: var(--radius-md); font-size: 13.5px; cursor: pointer; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-divider); }
-.vg-pill.is-on { color: var(--color-accent); border-color: var(--color-accent); }
+.vg-pill.is-on { color: var(--color-on-accent); border-color: var(--color-accent); background: var(--color-accent); } /* Norma 3.5 : choix plein */
 
 /* ─── Fenêtres modales et formulaires ───────────────────────────────────── */
 
@@ -380,6 +402,8 @@ input.input[type='file']::file-selector-button { font: inherit; color: var(--col
 @media (prefers-reduced-motion: reduce) { .vg-spinner { animation: none; border-right-color: currentColor; opacity: .6; } }
 [aria-busy='true'] { cursor: progress; }
 @media print { .vg-toasts { display: none !important; } }
+/* Documents imprimés : en-têtes de tableau sans le ton secondaire de l'écran. */
+@media print { .table th { background: none !important; } }
 @media (max-width: 760px) { .vg-toasts { left: 16px; right: 16px; width: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
 /* Contraste et cibles relevés par axe-core (UX-09, WCAG 2.2 AA). */
 /* Lien dans un texte : souligné discret (le seul changement de couleur ne suffit pas, 1.4.1). */
@@ -387,6 +411,8 @@ input.input[type='file']::file-selector-button { font: inherit; color: var(--col
 .vg-link:hover { text-decoration-color: currentColor; }
 /* Compteur d'une puce ou d'une option active : pleine couleur (l'opacité de 60 % passait sous 4,5:1 sur le fond teinté). */
 .vg-chip.is-on > span, .seg-opt.is-on > span { opacity: 1 !important; }
+/* Norma 3.5 : sur l'accent plein, le texte d'une puce, d'un segment ou d'un choix suit --color-on-accent (compteurs compris). */
+.vg-chip.is-on > *, .seg-opt.is-on > *, .vg-pill.is-on > * { color: inherit !important; }
 /* Liens isolés d'une carte : cible d'au moins 24 px de haut (2.5.8). */
 .vg-target-links > a, .vg-kcard-sub { display: inline-flex; align-items: center; min-height: 24px; }
 /* Ligne archivée, annulée ou obsolète (data-obsolete) : texte atténué sans opacité (les étiquettes gardent leur contraste). */
@@ -404,7 +430,7 @@ a.vg-risk-cell:focus-visible { outline: 2px solid var(--color-accent); outline-o
 
 /* ─── Habilitations : colonne « Salarié » figée au défilement horizontal (HAB-16) ─── */
 .vg-sticky-table .vg-sticky-col { position: sticky; left: 0; z-index: 1; background: var(--color-surface); box-shadow: 1px 0 0 var(--color-divider); }
-.vg-sticky-table thead .vg-sticky-col { z-index: 2; }
+.vg-sticky-table thead .vg-sticky-col { z-index: 2; background: var(--color-secondary); }
 
 /* Pagination d'une liste (QUA-21, src/components/Pagination.tsx). */
 .vg-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; font-size: 11.5px; color: var(--vg-text-muted); padding: 4px 2px; }
