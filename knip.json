@@ -12,7 +12,6 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    "axe-core",
-    "@phosphor-icons/react"
+    "axe-core"
   ]
 }

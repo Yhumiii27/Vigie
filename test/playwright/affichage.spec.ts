@@ -67,7 +67,7 @@ test('français par défaut, anglais par le sélecteur FR / EN, gardé au rechar
   await expect(page.getByRole('navigation', { name: 'Common menu' }).getByRole('link', { name: /^Action plan/ })).toHaveAttribute('href', '/actions');
 
   await page.locator('.coque-header').getByRole('group', { name: 'Language' }).getByRole('button', { name: 'FR' }).click();
-  await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Sections du menu' })).toBeVisible();
 });
 
 // VG-N07 : ⌘K / Ctrl+K place le curseur dans la recherche de pages, sous la marque ; Entrée ouvre la première page trouvée.
@@ -122,4 +122,44 @@ test('barre latérale en verre : rail, survol, clic direct, réglage', async ({ 
   await page.getByRole('button', { name: 'Toujours déployé', exact: true }).click();
   await expect(side).not.toHaveClass(/is-narrow/);
   expect((await context.cookies()).find((c) => c.name === 'atrium-nav')?.value).toBe('open.450');
+});
+
+// Norma 3.4 (COQUE.md § 2 quater) : barre fixe, une icône par section ; dans le rail, un clic ouvre le volet de la section
+// à côté de la barre (Échap le ferme) ; barre déployée, accordéon d'une section ouverte à la fois (celle de la page).
+test('barre à un niveau : barre fixe, volet du rail, accordéon', async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await asRole(context, baseURL!, 'Animateur QHSE', 'site_a');
+  await page.goto('/veille');
+  await page.waitForLoadState('networkidle');
+  const side = page.locator('.coque-side');
+  await expect(side).toHaveClass(/is-narrow/);
+  // Toutes les icônes tiennent sur l'écran ; la barre ne bouge pas au défilement de la page.
+  expect(await side.evaluate((el) => getComputedStyle(el).position)).toBe('fixed');
+  const top = await side.evaluate((el) => el.getBoundingClientRect().top);
+  await page.mouse.wheel(0, 800);
+  expect(await side.evaluate((el) => el.getBoundingClientRect().top)).toBe(top);
+  const sections = page.getByRole('navigation', { name: 'Sections du menu' });
+  await expect(sections.getByRole('button')).toHaveText([/^Prévention/, /^Système/, /^Mon espace/]);
+
+  // Rail : clic sur l'icône « Système » (page courante), le volet s'ouvre avec ses pages ; Échap le ferme.
+  const system = sections.getByRole('button', { name: /^Système/ });
+  await system.click();
+  const flyout = page.locator('.coque-flyout');
+  await expect(flyout).toBeVisible();
+  await expect(flyout.getByRole('link', { name: 'Veille et contrôles' })).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
+  await expect(flyout).toHaveCount(0);
+  await expect(side).toHaveClass(/is-narrow/);
+
+  // Barre toujours déployée : accordéon, une seule section ouverte (celle de la page courante par défaut).
+  await context.addCookies([{ name: 'atrium-nav', value: 'open.450', url: baseURL! }]);
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  await expect(side).not.toHaveClass(/is-narrow/);
+  await expect(sections.getByRole('button', { name: /^Système/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(sections.getByRole('button', { name: /^Prévention/ })).toHaveAttribute('aria-expanded', 'false');
+  await sections.getByRole('button', { name: /^Prévention/ }).click();
+  await expect(sections.getByRole('button', { name: /^Prévention/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(sections.getByRole('button', { name: /^Système/ })).toHaveAttribute('aria-expanded', 'false');
+  await expect(sections.getByRole('link', { name: 'Évaluation des risques' })).toBeVisible();
 });
